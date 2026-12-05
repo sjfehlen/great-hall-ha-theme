@@ -121,10 +121,12 @@ Great Hall Lion:
 
   # --- card-mod: view badges and heading badges: rounded-rectangle shape and gilt icons, no frame ---
   card-mod-badge: &cm_badge |
-    :host { --ha-badge-border-radius: 6px; }
+    :host { --ha-badge-border-radius: 6px; border-radius: 6px; }
+    ha-badge, ha-heading-badge, .badge { --ha-badge-border-radius: 6px; border-radius: 6px !important; }
     ha-state-icon, ha-icon { color: rgb(var(--gh-gilt)) !important; }
   card-mod-heading-badge: &cm_hbadge |
-    :host { --ha-badge-border-radius: 6px; }
+    :host { --ha-badge-border-radius: 6px; border-radius: 6px; }
+    ha-badge, ha-heading-badge, .badge { --ha-badge-border-radius: 6px; border-radius: 6px !important; }
     ha-state-icon, ha-icon { color: rgb(var(--gh-gilt)) !important; }
 
   modes:
