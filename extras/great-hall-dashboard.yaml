@@ -73,17 +73,63 @@ views:
                 ha-card::after { display: none !important; }
                 #root > hui-image-element:hover { background: rgba(255,215,120,.22); }
       - type: grid
+        column_span: 3
         cards:
           - {type: heading, heading: Spellbook, heading_style: title, icon: mdi:book-open-page-variant}
-          - {type: shortcut, label: Lumos, icon: 'mdi:lightbulb-on-outline', tap_action: {action: navigate, navigation_path: /great-hall/lumos}, grid_options: {columns: 6, rows: 1}}
-          - {type: shortcut, label: Protego, icon: 'mdi:shield-half-full', tap_action: {action: navigate, navigation_path: /great-hall/protego}, grid_options: {columns: 6, rows: 1}}
-          - {type: shortcut, label: Incendio, icon: 'mdi:fire', tap_action: {action: navigate, navigation_path: /great-hall/incendio}, grid_options: {columns: 6, rows: 1}}
-          - {type: shortcut, label: Sonorus, icon: 'mdi:speaker-wireless', tap_action: {action: navigate, navigation_path: /great-hall/sonorus}, grid_options: {columns: 6, rows: 1}}
-          - {type: shortcut, label: Scourgify, icon: 'mdi:broom', tap_action: {action: navigate, navigation_path: /great-hall/scourgify}, grid_options: {columns: 6, rows: 1}}
-          - {type: shortcut, label: Accio, icon: 'mdi:magic-staff', tap_action: {action: navigate, navigation_path: /great-hall/accio}, grid_options: {columns: 6, rows: 1}}
-          - {type: shortcut, label: Meteolojinx, icon: 'mdi:weather-partly-rainy', tap_action: {action: navigate, navigation_path: /great-hall/meteolojinx}, grid_options: {columns: 6, rows: 1}}
-          - {type: shortcut, label: Reparo, icon: 'mdi:hammer-wrench', tap_action: {action: navigate, navigation_path: /config/updates}, grid_options: {columns: 6, rows: 1}}
-          - {type: shortcut, label: Episkey, icon: 'mdi:battery-heart-variant', tap_action: {action: navigate, navigation_path: /great-hall/episkey}, grid_options: {columns: 6, rows: 1}}
+          # Nine spell books on a shelf. Each book is a clickable overlay; Reparo opens Settings > Updates.
+          - type: picture-elements
+            image: "data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 300"><defs><linearGradient id="w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="%232d1e13"/><stop offset="1" stop-color="%23150d07"/></linearGradient><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="%237a5230"/><stop offset=".15" stop-color="%235a3a1e"/><stop offset="1" stop-color="%233a2410"/></linearGradient></defs><rect width="900" height="300" fill="url(%23w)"/><rect x="0" y="250" width="900" height="30" fill="url(%23s)"/><rect x="0" y="250" width="900" height="3" fill="%23a07a48" opacity=".7"/><rect x="0" y="280" width="900" height="20" fill="%230d0704"/><rect x="40" y="20" width="86" height="230" rx="3" fill="%237a1f1f" stroke="%23120a06" stroke-width="2"/><rect x="46" y="20" width="7" height="230" fill="%23ffffff" opacity=".13"/><rect x="40" y="34" width="86" height="5" fill="%23d3a625"/><rect x="40" y="44" width="86" height="2" fill="%23d3a625"/><rect x="40" y="231" width="86" height="5" fill="%23d3a625"/><rect x="40" y="222" width="86" height="2" fill="%23d3a625"/><text x="83" y="135.0" transform="rotate(-90 83 135.0)" text-anchor="middle" dominant-baseline="middle" font-family="Georgia,Palatino Linotype,serif" font-style="italic" font-size="25" fill="%23d3a625">Lumos</text><rect x="132" y="35" width="86" height="215" rx="3" fill="%231f4a7a" stroke="%23120a06" stroke-width="2"/><rect x="138" y="35" width="7" height="215" fill="%23ffffff" opacity=".13"/><rect x="132" y="49" width="86" height="5" fill="%23d3a625"/><rect x="132" y="59" width="86" height="2" fill="%23d3a625"/><rect x="132" y="231" width="86" height="5" fill="%23d3a625"/><rect x="132" y="222" width="86" height="2" fill="%23d3a625"/><text x="175" y="142.5" transform="rotate(-90 175 142.5)" text-anchor="middle" dominant-baseline="middle" font-family="Georgia,Palatino Linotype,serif" font-style="italic" font-size="25" fill="%23d3a625">Protego</text><rect x="224" y="10" width="86" height="240" rx="3" fill="%23a0451a" stroke="%23120a06" stroke-width="2"/><rect x="230" y="10" width="7" height="240" fill="%23ffffff" opacity=".13"/><rect x="224" y="24" width="86" height="5" fill="%23d3a625"/><rect x="224" y="34" width="86" height="2" fill="%23d3a625"/><rect x="224" y="231" width="86" height="5" fill="%23d3a625"/><rect x="224" y="222" width="86" height="2" fill="%23d3a625"/><text x="267" y="130.0" transform="rotate(-90 267 130.0)" text-anchor="middle" dominant-baseline="middle" font-family="Georgia,Palatino Linotype,serif" font-style="italic" font-size="25" fill="%23d3a625">Incendio</text><rect x="316" y="45" width="86" height="205" rx="3" fill="%232f5a3a" stroke="%23120a06" stroke-width="2"/><rect x="322" y="45" width="7" height="205" fill="%23ffffff" opacity=".13"/><rect x="316" y="59" width="86" height="5" fill="%23d3a625"/><rect x="316" y="69" width="86" height="2" fill="%23d3a625"/><rect x="316" y="231" width="86" height="5" fill="%23d3a625"/><rect x="316" y="222" width="86" height="2" fill="%23d3a625"/><text x="359" y="147.5" transform="rotate(-90 359 147.5)" text-anchor="middle" dominant-baseline="middle" font-family="Georgia,Palatino Linotype,serif" font-style="italic" font-size="25" fill="%23d3a625">Sonorus</text><rect x="408" y="25" width="86" height="225" rx="3" fill="%234a2f6a" stroke="%23120a06" stroke-width="2"/><rect x="414" y="25" width="7" height="225" fill="%23ffffff" opacity=".13"/><rect x="408" y="39" width="86" height="5" fill="%23d3a625"/><rect x="408" y="49" width="86" height="2" fill="%23d3a625"/><rect x="408" y="231" width="86" height="5" fill="%23d3a625"/><rect x="408" y="222" width="86" height="2" fill="%23d3a625"/><text x="451" y="137.5" transform="rotate(-90 451 137.5)" text-anchor="middle" dominant-baseline="middle" font-family="Georgia,Palatino Linotype,serif" font-style="italic" font-size="25" fill="%23d3a625">Scourgify</text><rect x="500" y="40" width="86" height="210" rx="3" fill="%236a4a1a" stroke="%23120a06" stroke-width="2"/><rect x="506" y="40" width="7" height="210" fill="%23ffffff" opacity=".13"/><rect x="500" y="54" width="86" height="5" fill="%23d3a625"/><rect x="500" y="64" width="86" height="2" fill="%23d3a625"/><rect x="500" y="231" width="86" height="5" fill="%23d3a625"/><rect x="500" y="222" width="86" height="2" fill="%23d3a625"/><text x="543" y="145.0" transform="rotate(-90 543 145.0)" text-anchor="middle" dominant-baseline="middle" font-family="Georgia,Palatino Linotype,serif" font-style="italic" font-size="25" fill="%23d3a625">Accio</text><rect x="592" y="15" width="86" height="235" rx="3" fill="%231f5a5a" stroke="%23120a06" stroke-width="2"/><rect x="598" y="15" width="7" height="235" fill="%23ffffff" opacity=".13"/><rect x="592" y="29" width="86" height="5" fill="%23d3a625"/><rect x="592" y="39" width="86" height="2" fill="%23d3a625"/><rect x="592" y="231" width="86" height="5" fill="%23d3a625"/><rect x="592" y="222" width="86" height="2" fill="%23d3a625"/><text x="635" y="132.5" transform="rotate(-90 635 132.5)" text-anchor="middle" dominant-baseline="middle" font-family="Georgia,Palatino Linotype,serif" font-style="italic" font-size="25" fill="%23d3a625">Meteolojinx</text><rect x="684" y="30" width="86" height="220" rx="3" fill="%237a2f4a" stroke="%23120a06" stroke-width="2"/><rect x="690" y="30" width="7" height="220" fill="%23ffffff" opacity=".13"/><rect x="684" y="44" width="86" height="5" fill="%23d3a625"/><rect x="684" y="54" width="86" height="2" fill="%23d3a625"/><rect x="684" y="231" width="86" height="5" fill="%23d3a625"/><rect x="684" y="222" width="86" height="2" fill="%23d3a625"/><text x="727" y="140.0" transform="rotate(-90 727 140.0)" text-anchor="middle" dominant-baseline="middle" font-family="Georgia,Palatino Linotype,serif" font-style="italic" font-size="25" fill="%23d3a625">Reparo</text><rect x="776" y="50" width="86" height="200" rx="3" fill="%233a3a3a" stroke="%23120a06" stroke-width="2"/><rect x="782" y="50" width="7" height="200" fill="%23ffffff" opacity=".13"/><rect x="776" y="64" width="86" height="5" fill="%23d3a625"/><rect x="776" y="74" width="86" height="2" fill="%23d3a625"/><rect x="776" y="231" width="86" height="5" fill="%23d3a625"/><rect x="776" y="222" width="86" height="2" fill="%23d3a625"/><text x="819" y="150.0" transform="rotate(-90 819 150.0)" text-anchor="middle" dominant-baseline="middle" font-family="Georgia,Palatino Linotype,serif" font-style="italic" font-size="25" fill="%23d3a625">Episkey</text></svg>"
+            elements:
+              - type: image
+                image: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg'/>"
+                title: Lumos
+                tap_action: {action: navigate, navigation_path: /great-hall/lumos}
+                style: {left: 9.22%, top: 45.0%, width: 9.56%, height: 76.67%, cursor: pointer}
+              - type: image
+                image: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg'/>"
+                title: Protego
+                tap_action: {action: navigate, navigation_path: /great-hall/protego}
+                style: {left: 19.44%, top: 47.5%, width: 9.56%, height: 71.67%, cursor: pointer}
+              - type: image
+                image: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg'/>"
+                title: Incendio
+                tap_action: {action: navigate, navigation_path: /great-hall/incendio}
+                style: {left: 29.67%, top: 43.33%, width: 9.56%, height: 80.0%, cursor: pointer}
+              - type: image
+                image: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg'/>"
+                title: Sonorus
+                tap_action: {action: navigate, navigation_path: /great-hall/sonorus}
+                style: {left: 39.89%, top: 49.17%, width: 9.56%, height: 68.33%, cursor: pointer}
+              - type: image
+                image: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg'/>"
+                title: Scourgify
+                tap_action: {action: navigate, navigation_path: /great-hall/scourgify}
+                style: {left: 50.11%, top: 45.83%, width: 9.56%, height: 75.0%, cursor: pointer}
+              - type: image
+                image: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg'/>"
+                title: Accio
+                tap_action: {action: navigate, navigation_path: /great-hall/accio}
+                style: {left: 60.33%, top: 48.33%, width: 9.56%, height: 70.0%, cursor: pointer}
+              - type: image
+                image: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg'/>"
+                title: Meteolojinx
+                tap_action: {action: navigate, navigation_path: /great-hall/meteolojinx}
+                style: {left: 70.56%, top: 44.17%, width: 9.56%, height: 78.33%, cursor: pointer}
+              - type: image
+                image: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg'/>"
+                title: Reparo
+                tap_action: {action: navigate, navigation_path: /config/updates}
+                style: {left: 80.78%, top: 46.67%, width: 9.56%, height: 73.33%, cursor: pointer}
+              - type: image
+                image: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg'/>"
+                title: Episkey
+                tap_action: {action: navigate, navigation_path: /great-hall/episkey}
+                style: {left: 91.0%, top: 50.0%, width: 9.56%, height: 66.67%, cursor: pointer}
+            card_mod:
+              style: |
+                ha-card { border: none !important; background: none !important; overflow: hidden; }
+                ha-card::after { display: none !important; }
+                #root > hui-image-element:hover { background: rgba(255,225,150,.2); }
 
   # ------------------------------------------------------------------- Lumos
   - title: Lumos
