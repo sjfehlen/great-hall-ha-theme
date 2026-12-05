@@ -119,10 +119,12 @@ Great Hall Lion:
       --dialog-box-shadow: 0 0 0 1px rgba(var(--gh-gilt), .4), 0 12px 48px rgba(0,0,0,.65), 0 0 60px rgba(var(--gh-glow), .10);
     }
 
-  # --- card-mod: view badges and heading badges: gilt icons only (no frame, no host styling) ---
+  # --- card-mod: view badges and heading badges: rounded-rectangle shape and gilt icons, no frame ---
   card-mod-badge: &cm_badge |
+    :host { --ha-badge-border-radius: 6px; }
     ha-state-icon, ha-icon { color: rgb(var(--gh-gilt)) !important; }
   card-mod-heading-badge: &cm_hbadge |
+    :host { --ha-badge-border-radius: 6px; }
     ha-state-icon, ha-icon { color: rgb(var(--gh-gilt)) !important; }
 
   modes:
