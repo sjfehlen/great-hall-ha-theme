@@ -1,0 +1,178 @@
+# Great Hall themes for Home Assistant. Drop into /config/themes/ (needs `frontend: themes: !include_dir_merge_named themes`).
+# One shared castle base; each house overrides only its accent colors.
+
+Great Hall Lion:
+  # --- shared castle base (dark = Great Hall at night, light = old parchment) ---
+  modes:
+    dark: &dark_base
+      primary-background-color: "#14110f"          # charred stone
+      secondary-background-color: "#1d1915"
+      card-background-color: "#241f1a"             # candlelit oak
+      ha-card-background: "#241f1a"
+      primary-text-color: "#efe3c8"                # parchment
+      secondary-text-color: "#b9a987"
+      disabled-text-color: "#6f6451"
+      divider-color: "rgba(212,175,55,0.25)"
+      ha-card-border-color: "rgba(212,175,55,0.35)"  # thin gilt edge
+      ha-card-border-width: 1px
+      ha-card-border-radius: 6px                   # squarer, like a book cover
+      ha-card-box-shadow: "0 4px 18px rgba(0,0,0,0.55)"
+      app-header-background-color: "#0e0c0a"
+      app-header-text-color: "#d4af37"
+      sidebar-background-color: "#0e0c0a"
+      sidebar-text-color: "#b9a987"
+      sidebar-selected-text-color: "#d4af37"
+      sidebar-selected-icon-color: "#d4af37"
+      state-icon-color: "#d4af37"
+      state-icon-active-color: "#ffd86b"           # candle flame
+      paper-font-common-base_-_font-family: "Georgia, 'Palatino Linotype', 'Book Antiqua', serif"
+      paper-font-body1_-_font-family: "Georgia, 'Palatino Linotype', serif"
+      paper-font-headline_-_font-family: "Georgia, 'Palatino Linotype', serif"
+      ha-font-family-body: "Georgia, 'Palatino Linotype', serif"
+      ha-font-family-heading: "Georgia, 'Palatino Linotype', serif"
+      # --- house accent (the only part that changes per house) ---
+      primary-color: "#ae0001"                     # lion scarlet
+      accent-color: "#d3a625"                      # lion gold
+      mdc-theme-primary: "#ae0001"
+      switch-checked-color: "#d3a625"
+      switch-checked-track-color: "#ae0001"
+      slider-color: "#d3a625"
+      slider-bar-color: "#ae0001"
+      mdc-linear-progress-buffer-color: "rgba(174,0,1,0.3)"
+      label-badge-red: "#ae0001"
+      label-badge-yellow: "#d3a625"
+      rgb-primary-color: "174,0,1"
+    light: &light_base
+      primary-background-color: "#e9dcbc"          # aged parchment
+      secondary-background-color: "#dccba3"
+      card-background-color: "#f4ead0"
+      ha-card-background: "#f4ead0"
+      primary-text-color: "#2b2118"                # ink
+      secondary-text-color: "#5e4d38"
+      disabled-text-color: "#9c8b6e"
+      divider-color: "rgba(90,60,20,0.25)"
+      ha-card-border-color: "rgba(120,85,20,0.45)"
+      ha-card-border-width: 1px
+      ha-card-border-radius: 6px
+      ha-card-box-shadow: "0 3px 12px rgba(60,40,10,0.25)"
+      app-header-background-color: "#3a2a17"
+      app-header-text-color: "#f4ead0"
+      sidebar-background-color: "#d8c79c"
+      sidebar-text-color: "#3a2a17"
+      sidebar-selected-text-color: "#ae0001"
+      sidebar-selected-icon-color: "#ae0001"
+      state-icon-color: "#7a5a14"
+      state-icon-active-color: "#ae0001"
+      paper-font-common-base_-_font-family: "Georgia, 'Palatino Linotype', 'Book Antiqua', serif"
+      paper-font-body1_-_font-family: "Georgia, 'Palatino Linotype', serif"
+      paper-font-headline_-_font-family: "Georgia, 'Palatino Linotype', serif"
+      ha-font-family-body: "Georgia, 'Palatino Linotype', serif"
+      ha-font-family-heading: "Georgia, 'Palatino Linotype', serif"
+      primary-color: "#ae0001"
+      accent-color: "#8a6a10"
+      mdc-theme-primary: "#ae0001"
+      switch-checked-color: "#8a6a10"
+      switch-checked-track-color: "#ae0001"
+      slider-color: "#8a6a10"
+      slider-bar-color: "#ae0001"
+      rgb-primary-color: "174,0,1"
+
+Great Hall Serpent:
+  modes:
+    dark:
+      <<: *dark_base
+      primary-color: "#2a623d"                     # emerald
+      accent-color: "#aaaaaa"                      # silver
+      mdc-theme-primary: "#2a623d"
+      switch-checked-color: "#aaaaaa"
+      switch-checked-track-color: "#2a623d"
+      slider-color: "#aaaaaa"
+      slider-bar-color: "#2a623d"
+      sidebar-selected-text-color: "#7fd69a"
+      sidebar-selected-icon-color: "#7fd69a"
+      app-header-text-color: "#c9d1cc"
+      state-icon-color: "#aab5ae"
+      state-icon-active-color: "#7fd69a"
+      divider-color: "rgba(170,170,170,0.25)"
+      ha-card-border-color: "rgba(170,170,170,0.35)"
+      label-badge-red: "#2a623d"
+      rgb-primary-color: "42,98,61"
+    light:
+      <<: *light_base
+      primary-color: "#1a472a"
+      accent-color: "#5d5d5d"
+      mdc-theme-primary: "#1a472a"
+      switch-checked-color: "#5d5d5d"
+      switch-checked-track-color: "#1a472a"
+      slider-color: "#5d5d5d"
+      slider-bar-color: "#1a472a"
+      sidebar-selected-text-color: "#1a472a"
+      sidebar-selected-icon-color: "#1a472a"
+      state-icon-active-color: "#1a472a"
+      rgb-primary-color: "26,71,42"
+
+Great Hall Eagle:
+  modes:
+    dark:
+      <<: *dark_base
+      primary-color: "#2b4a8c"                     # eagle blue
+      accent-color: "#b08d57"                      # bronze
+      mdc-theme-primary: "#2b4a8c"
+      switch-checked-color: "#b08d57"
+      switch-checked-track-color: "#2b4a8c"
+      slider-color: "#b08d57"
+      slider-bar-color: "#2b4a8c"
+      sidebar-selected-text-color: "#8fb0ff"
+      sidebar-selected-icon-color: "#8fb0ff"
+      app-header-text-color: "#cda56a"
+      state-icon-color: "#b08d57"
+      state-icon-active-color: "#8fb0ff"
+      divider-color: "rgba(176,141,87,0.25)"
+      ha-card-border-color: "rgba(176,141,87,0.35)"
+      label-badge-red: "#2b4a8c"
+      rgb-primary-color: "43,74,140"
+    light:
+      <<: *light_base
+      primary-color: "#0e1a40"
+      accent-color: "#7a5a2a"
+      mdc-theme-primary: "#0e1a40"
+      switch-checked-color: "#7a5a2a"
+      switch-checked-track-color: "#0e1a40"
+      slider-color: "#7a5a2a"
+      slider-bar-color: "#0e1a40"
+      sidebar-selected-text-color: "#0e1a40"
+      sidebar-selected-icon-color: "#0e1a40"
+      state-icon-active-color: "#0e1a40"
+      rgb-primary-color: "14,26,64"
+
+Great Hall Badger:
+  modes:
+    dark:
+      <<: *dark_base
+      primary-color: "#e0a800"                     # badger yellow
+      accent-color: "#8c7a5b"                      # warm tan, stands in for the black
+      mdc-theme-primary: "#e0a800"
+      switch-checked-color: "#e0a800"
+      switch-checked-track-color: "#8c6a00"
+      slider-color: "#e0a800"
+      slider-bar-color: "#8c6a00"
+      sidebar-selected-text-color: "#f2c94c"
+      sidebar-selected-icon-color: "#f2c94c"
+      app-header-text-color: "#f2c94c"
+      state-icon-color: "#c9a227"
+      state-icon-active-color: "#ffe08a"
+      label-badge-red: "#e0a800"
+      rgb-primary-color: "224,168,0"
+    light:
+      <<: *light_base
+      primary-color: "#b07f00"
+      accent-color: "#2b2118"
+      mdc-theme-primary: "#b07f00"
+      switch-checked-color: "#b07f00"
+      switch-checked-track-color: "#7a5a00"
+      slider-color: "#b07f00"
+      slider-bar-color: "#7a5a00"
+      sidebar-selected-text-color: "#7a5a00"
+      sidebar-selected-icon-color: "#7a5a00"
+      state-icon-active-color: "#b07f00"
+      rgb-primary-color: "176,127,0"
