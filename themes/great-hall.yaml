@@ -13,6 +13,16 @@ Great Hall Lion:
 
   # --- card-mod: framed cards with gilt corner brackets, candle glow, stone courses ---
   card-mod-card: &cm_card |
+    /* heading rows ("Favorites", "Main Floor") are not cards: no frame */
+    :host(hui-heading-card) ha-card,
+    ha-card[class*="heading"] {
+      outline: none !important;
+      border: none !important;
+      box-shadow: none !important;
+      background: none !important;
+    }
+    :host(hui-heading-card) ha-card::after,
+    ha-card[class*="heading"]::after { display: none !important; }
     ha-card {
       position: relative;
       border: 1px solid rgba(var(--gh-gilt), .38);
@@ -386,36 +396,3 @@ Great Hall Badger:
       rgb-primary-color: "176,127,0"
       gh-gilt: "176,127,0"
       gh-glow: "230,170,40"
-
-# TEMPORARY diagnostics, to be removed.
-# C: modes structure + simple card-mod CSS using a var defined inside modes.
-Great Hall Test C:
-  card-mod-theme: Great Hall Test C
-  card-mod-card: |
-    ha-card { outline: 4px solid rgb(var(--gh-gilt)) !important; }
-  card-mod-root: |
-    .toolbar, .header { border-bottom: 8px solid rgb(var(--gh-gilt)) !important; }
-  card-mod-sidebar: |
-    :host { border-right: 8px solid rgb(var(--gh-gilt)) !important; }
-  modes:
-    dark:
-      primary-color: "#2b4a8c"
-      gh-gilt: "255,0,255"
-    light:
-      primary-color: "#2b4a8c"
-      gh-gilt: "255,0,255"
-
-# D: no modes; the REAL card-mod CSS blocks with their variables defined at top level.
-Great Hall Test D:
-  card-mod-theme: Great Hall Test D
-  primary-color: "#ae0001"
-  app-header-background-color: "#3a2a17"
-  sidebar-background-color: "#d8c79c"
-  card-background-color: "#f4ead0"
-  gh-gilt: "138,106,16"
-  gh-glow: "217,142,4"
-  gh-ink: "90,60,20"
-  card-mod-card: *cm_card
-  card-mod-root: *cm_root
-  card-mod-sidebar: *cm_sidebar
-  card-mod-more-info: *cm_more
