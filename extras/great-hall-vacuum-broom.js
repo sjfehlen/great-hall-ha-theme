@@ -1,5 +1,6 @@
 // Great Hall: swaps the robot in the vacuum more-info dialog for a sweeping broom.
 // Load as a dashboard resource (type: module). No external requests.
+// With "reduce motion" on, the sweep still runs but much slower and gentler.
 // Wraps the illustration element when HA registers it and adds styles to its shadow root,
 // so it does not depend on card-mod or on how deep the element sits in the dialog.
 (() => {
@@ -51,7 +52,8 @@
       to { rotate: 14deg; }
     }
     @media (prefers-reduced-motion: reduce) {
-      .container::before { animation: none !important; }
+      .cleaning::before { animation: gh-wander 40s ease-in-out infinite, gh-sweep 3s ease-in-out infinite alternate; }
+      .returning::before, .error::before { animation: gh-sweep 3s ease-in-out infinite alternate; }
     }
   `;
   let sheet;
