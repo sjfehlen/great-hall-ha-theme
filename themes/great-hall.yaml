@@ -386,3 +386,25 @@ Great Hall Badger:
       rgb-primary-color: "176,127,0"
       gh-gilt: "176,127,0"
       gh-glow: "230,170,40"
+
+# TEMPORARY diagnostics, to be removed.
+Great Hall Test A:
+  card-mod-theme: Great Hall Test A
+  primary-color: "#ae0001"
+  card-mod-card: |
+    ha-card { outline: 4px solid red !important; }
+  card-mod-root: |
+    .toolbar, .header { border-bottom: 8px solid lime !important; }
+  card-mod-sidebar: |
+    :host { border-right: 8px solid blue !important; }
+
+Great Hall Test B:
+  card-mod-theme: Great Hall Test B
+  primary-color: "#2b4a8c"
+  gh-gilt: "255,0,255"
+  card-mod-card: |
+    ha-card { outline: 4px solid rgb(var(--gh-gilt)) !important; }
+  card-mod-root: |
+    .toolbar, .header { border-bottom: 8px solid rgb(var(--gh-gilt)) !important; }
+  card-mod-sidebar: |
+    :host { border-right: 8px solid rgb(var(--gh-gilt)) !important; }
