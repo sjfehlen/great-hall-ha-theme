@@ -119,6 +119,38 @@ Great Hall Lion:
       --dialog-box-shadow: 0 0 0 1px rgba(var(--gh-gilt), .4), 0 12px 48px rgba(0,0,0,.65), 0 0 60px rgba(var(--gh-glow), .10);
     }
 
+  # --- card-mod: view badges, heading badges and chips as small gilt-framed plaques ---
+  card-mod-badge: &cm_badge |
+    :host {
+      --ha-badge-border-radius: 6px;
+      --badge-color: rgb(var(--gh-gilt));
+      border-radius: 6px !important;
+      border: 1px solid rgba(var(--gh-gilt), .5) !important;
+      background: linear-gradient(180deg, rgba(var(--gh-glow), .10), transparent 80%), var(--card-background-color) !important;
+      box-shadow: 0 0 10px rgba(var(--gh-glow), .12), 0 2px 8px rgba(0,0,0,.35) !important;
+      color: rgb(var(--gh-gilt)) !important;
+      font-family: Georgia, 'Palatino Linotype', serif;
+      font-variant: small-caps;
+      letter-spacing: .04em;
+    }
+    ha-state-icon, ha-icon { color: rgb(var(--gh-gilt)) !important; }
+  card-mod-heading-badge: &cm_hbadge |
+    :host {
+      --ha-badge-border-radius: 6px;
+      color: rgb(var(--gh-gilt)) !important;
+      font-variant: small-caps;
+      letter-spacing: .04em;
+    }
+    ha-state-icon, ha-icon { color: rgb(var(--gh-gilt)) !important; }
+  card-mod-assist-chip: &cm_chip |
+    :host {
+      --ha-assist-chip-container-shape: 6px;
+      border: 1px solid rgba(var(--gh-gilt), .5);
+      border-radius: 6px;
+      color: rgb(var(--gh-gilt));
+      font-variant: small-caps;
+    }
+
   modes:
     # Dark = the hall at night: charred stone, oak, candle gold.
     dark: &dark_base
@@ -255,6 +287,9 @@ Great Hall Serpent:
   card-mod-root: *cm_root
   card-mod-sidebar: *cm_sidebar
   card-mod-more-info: *cm_more
+  card-mod-badge: *cm_badge
+  card-mod-heading-badge: *cm_hbadge
+  card-mod-assist-chip: *cm_chip
   modes:
     dark:
       <<: *dark_base
@@ -304,6 +339,9 @@ Great Hall Eagle:
   card-mod-root: *cm_root
   card-mod-sidebar: *cm_sidebar
   card-mod-more-info: *cm_more
+  card-mod-badge: *cm_badge
+  card-mod-heading-badge: *cm_hbadge
+  card-mod-assist-chip: *cm_chip
   modes:
     dark:
       <<: *dark_base
@@ -353,6 +391,9 @@ Great Hall Badger:
   card-mod-root: *cm_root
   card-mod-sidebar: *cm_sidebar
   card-mod-more-info: *cm_more
+  card-mod-badge: *cm_badge
+  card-mod-heading-badge: *cm_hbadge
+  card-mod-assist-chip: *cm_chip
   modes:
     dark:
       <<: *dark_base
