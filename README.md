@@ -44,10 +44,12 @@ Copy `themes/great-hall.yaml` into your `config/themes/` folder and reload theme
 
 All four themes share one base through YAML anchors at the top of `great-hall.yaml`. Only the accent colors differ per theme, so tweaking the base changes all four.
 
-## Disclaimer
-
-Original colors and styling only, with no official artwork or logos. Not affiliated with or endorsed by any film, book, or studio franchise.
-
 ## Extras
 
 `extras/great-hall-vacuum-broom.js` replaces the robot in the vacuum more-info dialog with a broom that sweeps and wanders while the vacuum cleans, leans on the dock when docked, and wobbles red on error. With "reduce motion" enabled it moves slowly instead of stopping. It makes no external requests and does not need card-mod. HACS does not install it. Add it as a dashboard resource of type **JavaScript module**, either hosted inline or copied to `/config/www/` and referenced as `/local/great-hall-vacuum-broom.js`, then hard-refresh the browser.
+
+`extras/great-hall-dashboard.yaml` is an example dashboard, "The Great Hall", with spell-named sections: Lumos (lights, with a Nox button to turn them all off), Protego (alarm, doors and windows, who is home), Incendio & Glacius (heating, cooling and fans), Scourgify (robot vacuum), Sonorus (media), Accio (shopping and chores), Meteolojinx (weather), and Reparo & Episkey (updates and low batteries). Several sections fill themselves with the `auto-entities` card (HACS), so new devices appear on their own. Paste it into a new dashboard's raw configuration editor and swap the placeholder entity IDs for your own.
+
+## Disclaimer
+
+This is an unofficial, fan-made project. It is **not affiliated with, endorsed by, or sponsored by** Harry Potter, J.K. Rowling, Warner Bros. Entertainment Inc., or any of their licensors. Harry Potter, Hogwarts, the house names, and the spell names referenced in the example dashboard are trademarks or property of their respective owners and are used here only as light-hearted references in labels. The themes and scripts use original colors and styling, with no official artwork, logos, or text.
