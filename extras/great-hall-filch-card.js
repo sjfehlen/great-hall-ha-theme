@@ -48,12 +48,12 @@ button ha-icon{color:${G}}
 .up b.low i{background:#ff6b5a}
 .last{margin-top:10px;opacity:.8;font-style:italic;font-size:.92em}
 .hide{display:none}`;
-  const STATE = {cleaning: 'Sweeping', docked: 'Resting in the cupboard', returning: 'Returning to the cupboard',
-    paused: 'Paused mid-sweep', idle: 'Idle', error: 'Something is amiss', unavailable: 'Out of reach', unknown: 'Unknown'};
+  const STATE = {cleaning: 'Cleaning', docked: 'Docked', returning: 'Returning to dock',
+    paused: 'Paused', idle: 'Idle', error: 'Error', unavailable: 'Unavailable', unknown: 'Unknown'};
   const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
   class FilchCard extends HTMLElement {
     setConfig(c) {
-      this._c = Object.assign({entity: 'vacuum.home_vacuum', name: 'Filch', battery: 'sensor.home_vacuum_battery',
+      this._c = Object.assign({entity: 'vacuum.home_vacuum', name: 'Vacuum', battery: 'sensor.home_vacuum_battery',
         script_prefix: 'script.vacuum_clean_', switch_prefix: 'switch.home_vacuum_swv_',
         maxes: {filter: 150, main_brush: 300, side_brush: 200}}, c);
       this._sig = {};
@@ -79,9 +79,9 @@ button ha-icon{color:${G}}
 <button data-s="stop"><ha-icon icon="mdi:stop"></ha-icon></button>
 <button data-s="return_to_base"><ha-icon icon="mdi:home-import-outline"></ha-icon></button>
 <button data-s="locate"><ha-icon icon="mdi:map-marker-radius"></ha-icon></button></div>
-<div class="sect fanh">Strength</div><div class="seg fan"></div>
-<div class="sect roomh">Scourgify · clean a single room</div><div class="chips rooms"></div>
-<div class="sect wardh">Wards · rooms in a full clean</div><div class="chips wards"></div>
+<div class="sect fanh">Suction</div><div class="seg fan"></div>
+<div class="sect roomh">Clean a single room</div><div class="chips rooms"></div>
+<div class="sect wardh">Rooms included in a full clean</div><div class="chips wards"></div>
 <div class="sect">Upkeep</div><div class="up"></div>
 <div class="last"></div></div></ha-card>`;
       r.addEventListener('click', (e) => {
@@ -126,7 +126,7 @@ button ha-icon{color:${G}}
         const mx = c.maxes[k] || 100, pct = Math.max(0, Math.min(100, (a[k] / mx) * 100));
         return `<div><span>${lab[k]}</span><b class="${pct < 15 ? 'low' : ''}"><i style="width:${pct}%"></i></b><span>${a[k]} h</span></div>`; }).join(''), q('.up'));
       const bits = [];
-      if (a.last_cleaned) bits.push('Last swept ' + a.last_cleaned + ' ago');
+      if (a.last_cleaned) bits.push('Last cleaned ' + a.last_cleaned + ' ago');
       if (a.last_clean_size !== undefined) bits.push(a.last_clean_size + ' m²');
       if (a.last_clean_duration !== undefined) bits.push(a.last_clean_duration + ' min');
       q('.last').textContent = bits.join(' · ');
@@ -134,5 +134,5 @@ button ha-icon{color:${G}}
   }
   customElements.define('great-hall-filch-card', FilchCard);
   window.customCards = window.customCards || [];
-  window.customCards.push({type: 'great-hall-filch-card', name: 'Great Hall: Filch', description: 'Rich vacuum card with rooms, strength and upkeep'});
+  window.customCards.push({type: 'great-hall-filch-card', name: 'Great Hall: Vacuum', description: 'Vacuum card with rooms, suction and upkeep'});
 })();

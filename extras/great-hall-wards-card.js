@@ -32,13 +32,13 @@ button.on{background:rgba(211,166,37,.32);border-color:${G};color:#fff}button ha
 .chip small{display:block;opacity:.7;font-style:italic}.chip ha-icon{color:${G}}
 .chip.open{border-color:#ffb74d}.chip.open ha-icon{color:#ffb74d}.chip.away{opacity:.55}
 .last{margin-top:10px;opacity:.8;font-style:italic;font-size:.92em}.hide{display:none}`;
-  const STATE = {disarmed: 'The wards are down', armed_home: 'Wards raised: home', armed_away: 'Wards raised: away', armed_night: 'Wards raised: night',
-    arming: 'Raising the wards', pending: 'Speak the word, quickly', triggered: 'Intruder!', disarming: 'Lowering the wards', unavailable: 'Out of reach', unknown: 'Unknown'};
+  const STATE = {disarmed: 'Disarmed', armed_home: 'Armed: home', armed_away: 'Armed: away', armed_night: 'Armed: night',
+    arming: 'Arming', pending: 'Pending: enter code', triggered: 'Alarm triggered', disarming: 'Disarming', unavailable: 'Unavailable', unknown: 'Unknown'};
   const ICON = {disarmed: 'mdi:shield-off-outline', armed_home: 'mdi:shield-home', armed_away: 'mdi:shield-lock', armed_night: 'mdi:shield-moon', triggered: 'mdi:shield-alert', pending: 'mdi:shield-alert-outline', arming: 'mdi:shield-sync-outline'};
   const MODES = [[1, 'arm_home', 'Home', 'mdi:shield-home'], [2, 'arm_away', 'Away', 'mdi:shield-lock'], [4, 'arm_night', 'Night', 'mdi:shield-moon']];
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
   class WardsCard extends HTMLElement {
-    setConfig(c) { this._c = Object.assign({entity: 'alarm_control_panel.alarmo', name: 'The Wards', hide_labels: ['hide_in_the_great_hall', 'stuga_hidden']}, c); this._sig = {}; }
+    setConfig(c) { this._c = Object.assign({entity: 'alarm_control_panel.alarmo', name: 'Security', hide_labels: ['hide_in_the_great_hall', 'stuga_hidden']}, c); this._sig = {}; }
     getCardSize() { return 6; }
     static getStubConfig() { return {entity: 'alarm_control_panel.alarmo'}; }
     set hass(h) { this._h = h; if (!this._built) this._build(); this._update(); }
@@ -48,9 +48,9 @@ button.on{background:rgba(211,166,37,.32);border-color:${G};color:#fff}button ha
       r.innerHTML = `<style>${CSS}</style><ha-card><div class="top"><div class="shield"><ha-icon icon="mdi:shield-off-outline"></ha-icon></div>
 <div class="id"><div class="name"></div><div class="state"></div></div></div>
 <div class="row modes"></div>
-<div class="sect doorh">Alohomora · doors &amp; windows</div><div class="chips doors"></div>
-<div class="sect movh">Revelio · motion</div><div class="chips mov"></div>
-<div class="sect peeph">Homenum Revelio · who is home</div><div class="chips people"></div>
+<div class="sect doorh">Doors &amp; windows</div><div class="chips doors"></div>
+<div class="sect movh">Motion</div><div class="chips mov"></div>
+<div class="sect peeph">Who is home</div><div class="chips people"></div>
 <div class="last"></div></ha-card>`;
       r.addEventListener('click', (e) => {
         const b = e.target.closest('button[data-svc]');
@@ -98,5 +98,5 @@ button.on{background:rgba(211,166,37,.32);border-color:${G};color:#fff}button ha
   }
   customElements.define('great-hall-wards-card', WardsCard);
   window.customCards = window.customCards || [];
-  window.customCards.push({type: 'great-hall-wards-card', name: 'Great Hall: Wards', description: 'Alarm panel with live doors, motion and people'});
+  window.customCards.push({type: 'great-hall-wards-card', name: 'Great Hall: Security', description: 'Alarm panel with live doors, motion and people'});
 })();

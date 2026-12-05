@@ -35,13 +35,13 @@ button.on{background:rgba(211,166,37,.32);border-color:${G};color:#fff}button ha
 .chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
 .chip{display:flex;justify-content:space-between;gap:8px;padding:8px 10px;border:1px solid rgba(211,166,37,.3);border-radius:8px;background:rgba(0,0,0,.2)}
 .chip b{font-weight:normal;color:${G}}.hide{display:none}`;
-  const ACT = {heating: 'Feeding the fire', cooling: 'Summoning the frost', idle: 'Resting', off: 'Hearth is cold', fan: 'Circulating air', drying: 'Drying', defrosting: 'Defrosting'};
-  const MODE = {off: ['Off', 'mdi:power'], heat: ['Incendio', 'mdi:fire'], cool: ['Glacius', 'mdi:snowflake'], heat_cool: ['Both', 'mdi:sun-snowflake-variant'], auto: ['Auto', 'mdi:thermostat-auto'], dry: ['Dry', 'mdi:water-percent'], fan_only: ['Fan', 'mdi:fan']};
+  const ACT = {heating: 'Heating', cooling: 'Cooling', idle: 'Idle', off: 'Off', fan: 'Fan running', drying: 'Drying', defrosting: 'Defrosting'};
+  const MODE = {off: ['Off', 'mdi:power'], heat: ['Heat', 'mdi:fire'], cool: ['Cool', 'mdi:snowflake'], heat_cool: ['Both', 'mdi:sun-snowflake-variant'], auto: ['Auto', 'mdi:thermostat-auto'], dry: ['Dry', 'mdi:water-percent'], fan_only: ['Fan', 'mdi:fan']};
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
   const rx = (p) => new RegExp('^' + p.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*') + '$');
   class HearthCard extends HTMLElement {
     setConfig(c) {
-      this._c = Object.assign({entity: 'climate.honeywell_thermostat', name: 'The Hearth', step: 1, hide_labels: ['hide_in_the_great_hall', 'stuga_hidden'], exclude: ['sensor.pirateweather_*']}, c);
+      this._c = Object.assign({entity: 'climate.honeywell_thermostat', name: 'Thermostat', step: 1, hide_labels: ['hide_in_the_great_hall', 'stuga_hidden'], exclude: ['sensor.pirateweather_*']}, c);
       this._sig = {}; this._ex = this._c.exclude.map(rx);
     }
     getCardSize() { return 6; }
@@ -56,7 +56,7 @@ button.on{background:rgba(211,166,37,.32);border-color:${G};color:#fff}button ha
 <div class="set dual hide"><div class="val"><small>low</small><b class="lo"></b><div><button data-k="low" data-d="-1">−</button> <button data-k="low" data-d="1">+</button></div></div>
 <div class="val"><small>high</small><b class="hi"></b><div><button data-k="high" data-d="-1">−</button> <button data-k="high" data-d="1">+</button></div></div></div>
 <div class="row modes"></div>
-<div class="sect fanh">Circulation</div><div class="row fans"></div>
+<div class="sect fanh">Fan</div><div class="row fans"></div>
 <div class="sect preh">Presets</div><div class="row pres"></div>
 <div class="sect roomh">Rooms</div><div class="chips rooms"></div></ha-card>`;
       r.addEventListener('click', (e) => {
@@ -112,5 +112,5 @@ button.on{background:rgba(211,166,37,.32);border-color:${G};color:#fff}button ha
   }
   customElements.define('great-hall-hearth-card', HearthCard);
   window.customCards = window.customCards || [];
-  window.customCards.push({type: 'great-hall-hearth-card', name: 'Great Hall: Hearth', description: 'Thermostat card with modes, fan, presets and room temperatures'});
+  window.customCards.push({type: 'great-hall-hearth-card', name: 'Great Hall: Thermostat', description: 'Thermostat card with modes, fan, presets and room temperatures'});
 })();
