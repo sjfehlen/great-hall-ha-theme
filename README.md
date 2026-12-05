@@ -25,7 +25,7 @@ Four castle-hall themes for Home Assistant. Each has a dark mode (a vaulted hall
 
 ## Manual install
 
-Copy `themes/great-hall/great-hall.yaml` into your `config/themes/` folder and reload themes.
+Copy `themes/great-hall.yaml` into your `config/themes/` folder and reload themes.
 
 ## Customizing
 
