@@ -47,3 +47,7 @@ All four themes share one base through YAML anchors at the top of `great-hall.ya
 ## Disclaimer
 
 Original colors and styling only, with no official artwork or logos. Not affiliated with or endorsed by any film, book, or studio franchise.
+
+## Extras
+
+`extras/great-hall-vacuum-broom.js` replaces the robot in the vacuum more-info dialog with a broom that sweeps and wanders while the vacuum cleans, leans on the dock when docked, and wobbles red on error. It makes no external requests and does not need card-mod. HACS does not install it. Add it as a dashboard resource of type **JavaScript module**, either hosted inline or copied to `/config/www/` and referenced as `/local/great-hall-vacuum-broom.js`, then hard-refresh the browser.
