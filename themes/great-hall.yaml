@@ -1,68 +1,227 @@
-# Great Hall themes for Home Assistant. Drop into /config/themes/ (needs `frontend: themes: !include_dir_merge_named themes`).
-# One shared castle base; each house overrides only its accent colors.
+# Great Hall themes for Home Assistant.
+# Install via HACS (theme) or drop into /config/themes/.
+# Needs `frontend: themes: !include_dir_merge_named themes`.
+# Basic colors/fonts work standalone. The castle styling (framed cards, sidebar,
+# header, dialogs) additionally needs the card-mod frontend resource (HACS).
+#
+# Structure: one shared base (dark + light), four houses overriding only the accent
+# triplets (gh-gilt = trim color, gh-glow = candle glow). Card-mod CSS is defined once
+# on the first theme and aliased into the others.
 
 Great Hall Lion:
-  # --- shared castle base (dark = Great Hall at night, light = old parchment) ---
+  card-mod-theme: Great Hall Lion
+
+  # --- card-mod: framed cards with gilt corner brackets, candle glow, stone courses ---
+  card-mod-card: &cm_card |
+    ha-card {
+      position: relative;
+      border: 1px solid rgba(var(--gh-gilt), .38);
+      background-image:
+        radial-gradient(ellipse at 0% 0%, rgba(var(--gh-glow), .09), transparent 55%),
+        repeating-linear-gradient(0deg, rgba(var(--gh-ink), .025) 0 1px, transparent 1px 38px);
+      transition: box-shadow .25s ease, border-color .25s ease;
+    }
+    ha-card:hover {
+      border-color: rgba(var(--gh-gilt), .7);
+      box-shadow: 0 0 0 1px rgba(var(--gh-gilt), .15), 0 6px 26px rgba(var(--gh-glow), .16), 0 4px 18px rgba(0,0,0,.35);
+    }
+    ha-card::after {
+      content: "";
+      position: absolute;
+      inset: 4px;
+      pointer-events: none;
+      z-index: 1;
+      opacity: .8;
+      background:
+        linear-gradient(rgb(var(--gh-gilt)), rgb(var(--gh-gilt))) top left / 12px 2px no-repeat,
+        linear-gradient(rgb(var(--gh-gilt)), rgb(var(--gh-gilt))) top left / 2px 12px no-repeat,
+        linear-gradient(rgb(var(--gh-gilt)), rgb(var(--gh-gilt))) top right / 12px 2px no-repeat,
+        linear-gradient(rgb(var(--gh-gilt)), rgb(var(--gh-gilt))) top right / 2px 12px no-repeat,
+        linear-gradient(rgb(var(--gh-gilt)), rgb(var(--gh-gilt))) bottom left / 12px 2px no-repeat,
+        linear-gradient(rgb(var(--gh-gilt)), rgb(var(--gh-gilt))) bottom left / 2px 12px no-repeat,
+        linear-gradient(rgb(var(--gh-gilt)), rgb(var(--gh-gilt))) bottom right / 12px 2px no-repeat,
+        linear-gradient(rgb(var(--gh-gilt)), rgb(var(--gh-gilt))) bottom right / 2px 12px no-repeat;
+    }
+    .card-header {
+      font-variant: small-caps;
+      letter-spacing: .09em;
+      color: rgb(var(--gh-gilt));
+      padding-bottom: 12px;
+      background: linear-gradient(90deg, rgba(var(--gh-gilt), .7), transparent 85%) 16px calc(100% - 4px) / calc(100% - 32px) 1px no-repeat;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .card-header { animation: gh-flicker 5s ease-in-out infinite; }
+      @keyframes gh-flicker {
+        0%, 100% { text-shadow: 0 0 6px rgba(var(--gh-glow), .35); }
+        45% { text-shadow: 0 0 10px rgba(var(--gh-glow), .6); }
+        70% { text-shadow: 0 0 5px rgba(var(--gh-glow), .3); }
+      }
+    }
+
+  # --- card-mod: dashboard header bar ---
+  card-mod-root: &cm_root |
+    .toolbar, .header {
+      background: linear-gradient(180deg, rgba(var(--gh-glow), .14), transparent 90%), var(--app-header-background-color) !important;
+      border-bottom: 1px solid rgba(var(--gh-gilt), .5);
+      box-shadow: 0 2px 14px rgba(0,0,0,.45);
+    }
+    .main-title, .title {
+      font-variant: small-caps;
+      letter-spacing: .12em;
+    }
+
+  # --- card-mod: sidebar as a stone hall wall with a gilt rail ---
+  card-mod-sidebar: &cm_sidebar |
+    .menu, :host {
+      background:
+        linear-gradient(180deg, rgba(var(--gh-glow), .10), transparent 35%),
+        repeating-linear-gradient(0deg, rgba(var(--gh-ink), .03) 0 1px, transparent 1px 56px),
+        var(--sidebar-background-color);
+    }
+    :host { border-right: 1px solid rgba(var(--gh-gilt), .45); box-shadow: inset -8px 0 16px -10px rgba(0,0,0,.6); }
+    .title {
+      font-variant: small-caps;
+      letter-spacing: .14em;
+      color: rgb(var(--gh-gilt));
+    }
+    .menu { border-bottom: 1px solid rgba(var(--gh-gilt), .35); }
+    a, ha-md-list-item, paper-icon-item {
+      transition: background .2s ease, padding-left .2s ease;
+    }
+    a:hover, ha-md-list-item:hover, paper-icon-item:hover {
+      background: rgba(var(--gh-gilt), .09);
+    }
+    a.iron-selected, a[aria-selected="true"], a.selected, ha-md-list-item.selected, ha-md-list-item[active], paper-icon-item.iron-selected {
+      background: linear-gradient(90deg, rgba(var(--gh-gilt), .20), transparent 90%) !important;
+      box-shadow: inset 3px 0 0 rgb(var(--gh-gilt)), inset 0 0 18px rgba(var(--gh-glow), .10);
+    }
+    .divider, .profile, .notifications-container { border-color: rgba(var(--gh-gilt), .3) !important; }
+
+  # --- card-mod: more-info dialogs ---
+  card-mod-more-info: &cm_more |
+    :host {
+      --ha-dialog-border-radius: 6px;
+      --mdc-dialog-heading-ink-color: rgb(var(--gh-gilt));
+    }
+    ha-dialog {
+      --dialog-surface-background: var(--card-background-color);
+      --mdc-dialog-heading-ink-color: rgb(var(--gh-gilt));
+      --dialog-box-shadow: 0 0 0 1px rgba(var(--gh-gilt), .4), 0 12px 48px rgba(0,0,0,.65), 0 0 60px rgba(var(--gh-glow), .10);
+    }
+
   modes:
+    # Dark = the hall at night: charred stone, oak, candle gold.
     dark: &dark_base
-      primary-background-color: "#14110f"          # charred stone
+      primary-background-color: "#14110f"
       secondary-background-color: "#1d1915"
-      card-background-color: "#241f1a"             # candlelit oak
+      card-background-color: "#241f1a"
       ha-card-background: "#241f1a"
-      primary-text-color: "#efe3c8"                # parchment
+      primary-text-color: "#efe3c8"
       secondary-text-color: "#b9a987"
+      text-primary-color: "#14110f"
       disabled-text-color: "#6f6451"
       divider-color: "rgba(212,175,55,0.25)"
-      ha-card-border-color: "rgba(212,175,55,0.35)"  # thin gilt edge
-      ha-card-border-width: 1px
-      ha-card-border-radius: 6px                   # squarer, like a book cover
+      lovelace-background: "radial-gradient(ellipse at 50% -10%, rgba(var(--gh-glow), .13), transparent 55%), radial-gradient(ellipse at 50% 115%, rgba(0,0,0,.65), transparent 60%), repeating-linear-gradient(0deg, rgba(255,255,255,.018) 0 2px, transparent 2px 64px), #14110f"
+      ha-card-border-width: 0px
+      ha-card-border-radius: 4px
       ha-card-box-shadow: "0 4px 18px rgba(0,0,0,0.55)"
+      ha-card-header-color: "#d4af37"
+      ha-card-header-font-size: 1.15rem
       app-header-background-color: "#0e0c0a"
       app-header-text-color: "#d4af37"
       sidebar-background-color: "#0e0c0a"
       sidebar-text-color: "#b9a987"
-      sidebar-selected-text-color: "#d4af37"
-      sidebar-selected-icon-color: "#d4af37"
+      sidebar-icon-color: "#b9a987"
+      sidebar-selected-text-color: "#ffd86b"
+      sidebar-selected-icon-color: "#ffd86b"
+      sidebar-selected-background-color: "rgba(212,175,55,0.12)"
+      # inputs, tables, code
+      input-fill-color: "#1d1915"
+      input-ink-color: "#efe3c8"
+      input-label-ink-color: "#b9a987"
+      input-idle-line-color: "rgba(212,175,55,0.35)"
+      input-hover-line-color: "#d4af37"
+      table-row-background-color: "#1d1915"
+      table-row-alternative-background-color: "#241f1a"
+      code-editor-background-color: "#14110f"
+      scrollbar-thumb-color: "rgba(212,175,55,0.35)"
+      # state + status colors: candle, potion, ember, midnight
       state-icon-color: "#d4af37"
-      state-icon-active-color: "#ffd86b"           # candle flame
+      state-icon-active-color: "#ffd86b"
+      state-light-active-color: "#ffc857"
+      state-climate-heat-color: "#e0702a"
+      state-climate-cool-color: "#6d9bd6"
+      state-lock-locked-color: "#7fd69a"
+      state-lock-unlocked-color: "#e0702a"
+      success-color: "#6fbf73"
+      warning-color: "#e6a23c"
+      error-color: "#c0392b"
+      info-color: "#6d9bd6"
+      # fonts
       paper-font-common-base_-_font-family: "Georgia, 'Palatino Linotype', 'Book Antiqua', serif"
       paper-font-body1_-_font-family: "Georgia, 'Palatino Linotype', serif"
       paper-font-headline_-_font-family: "Georgia, 'Palatino Linotype', serif"
       ha-font-family-body: "Georgia, 'Palatino Linotype', serif"
       ha-font-family-heading: "Georgia, 'Palatino Linotype', serif"
-      # --- house accent (the only part that changes per house) ---
-      primary-color: "#ae0001"                     # lion scarlet
-      accent-color: "#d3a625"                      # lion gold
+      # house accents (everything above is shared)
+      primary-color: "#ae0001"
+      accent-color: "#d3a625"
       mdc-theme-primary: "#ae0001"
       switch-checked-color: "#d3a625"
       switch-checked-track-color: "#ae0001"
       slider-color: "#d3a625"
       slider-bar-color: "#ae0001"
-      mdc-linear-progress-buffer-color: "rgba(174,0,1,0.3)"
       label-badge-red: "#ae0001"
       label-badge-yellow: "#d3a625"
       rgb-primary-color: "174,0,1"
+      gh-gilt: "211,166,37"
+      gh-glow: "255,170,70"
+      gh-ink: "255,255,255"
+    # Light = aged parchment, sepia ink, brass trim.
     light: &light_base
-      primary-background-color: "#e9dcbc"          # aged parchment
+      primary-background-color: "#e9dcbc"
       secondary-background-color: "#dccba3"
       card-background-color: "#f4ead0"
       ha-card-background: "#f4ead0"
-      primary-text-color: "#2b2118"                # ink
+      primary-text-color: "#2b2118"
       secondary-text-color: "#5e4d38"
+      text-primary-color: "#f4ead0"
       disabled-text-color: "#9c8b6e"
       divider-color: "rgba(90,60,20,0.25)"
-      ha-card-border-color: "rgba(120,85,20,0.45)"
-      ha-card-border-width: 1px
-      ha-card-border-radius: 6px
+      lovelace-background: "radial-gradient(ellipse at 20% 5%, rgba(255,255,255,.40), transparent 50%), radial-gradient(ellipse at 90% 95%, rgba(120,80,20,.20), transparent 55%), repeating-linear-gradient(0deg, rgba(90,60,20,.035) 0 2px, transparent 2px 64px), #e9dcbc"
+      ha-card-border-width: 0px
+      ha-card-border-radius: 4px
       ha-card-box-shadow: "0 3px 12px rgba(60,40,10,0.25)"
+      ha-card-header-color: "#7a5a14"
+      ha-card-header-font-size: 1.15rem
       app-header-background-color: "#3a2a17"
       app-header-text-color: "#f4ead0"
       sidebar-background-color: "#d8c79c"
       sidebar-text-color: "#3a2a17"
+      sidebar-icon-color: "#5e4d38"
       sidebar-selected-text-color: "#ae0001"
       sidebar-selected-icon-color: "#ae0001"
+      sidebar-selected-background-color: "rgba(122,90,20,0.15)"
+      input-fill-color: "#ecdfbd"
+      input-ink-color: "#2b2118"
+      input-label-ink-color: "#5e4d38"
+      input-idle-line-color: "rgba(90,60,20,0.4)"
+      input-hover-line-color: "#7a5a14"
+      table-row-background-color: "#f4ead0"
+      table-row-alternative-background-color: "#ecdfbd"
+      code-editor-background-color: "#f4ead0"
+      scrollbar-thumb-color: "rgba(90,60,20,0.4)"
       state-icon-color: "#7a5a14"
       state-icon-active-color: "#ae0001"
+      state-light-active-color: "#d98e04"
+      state-climate-heat-color: "#c2571a"
+      state-climate-cool-color: "#3f6fb0"
+      state-lock-locked-color: "#2e7d4f"
+      state-lock-unlocked-color: "#c2571a"
+      success-color: "#2e7d4f"
+      warning-color: "#b36b00"
+      error-color: "#a6271c"
+      info-color: "#3f6fb0"
       paper-font-common-base_-_font-family: "Georgia, 'Palatino Linotype', 'Book Antiqua', serif"
       paper-font-body1_-_font-family: "Georgia, 'Palatino Linotype', serif"
       paper-font-headline_-_font-family: "Georgia, 'Palatino Linotype', serif"
@@ -76,13 +235,21 @@ Great Hall Lion:
       slider-color: "#8a6a10"
       slider-bar-color: "#ae0001"
       rgb-primary-color: "174,0,1"
+      gh-gilt: "138,106,16"
+      gh-glow: "217,142,4"
+      gh-ink: "90,60,20"
 
 Great Hall Serpent:
+  card-mod-theme: Great Hall Serpent
+  card-mod-card: *cm_card
+  card-mod-root: *cm_root
+  card-mod-sidebar: *cm_sidebar
+  card-mod-more-info: *cm_more
   modes:
     dark:
       <<: *dark_base
-      primary-color: "#2a623d"                     # emerald
-      accent-color: "#aaaaaa"                      # silver
+      primary-color: "#2a623d"
+      accent-color: "#aaaaaa"
       mdc-theme-primary: "#2a623d"
       switch-checked-color: "#aaaaaa"
       switch-checked-track-color: "#2a623d"
@@ -91,12 +258,18 @@ Great Hall Serpent:
       sidebar-selected-text-color: "#7fd69a"
       sidebar-selected-icon-color: "#7fd69a"
       app-header-text-color: "#c9d1cc"
+      ha-card-header-color: "#c9d1cc"
       state-icon-color: "#aab5ae"
       state-icon-active-color: "#7fd69a"
       divider-color: "rgba(170,170,170,0.25)"
-      ha-card-border-color: "rgba(170,170,170,0.35)"
+      input-idle-line-color: "rgba(170,170,170,0.35)"
+      input-hover-line-color: "#aab5ae"
+      scrollbar-thumb-color: "rgba(170,170,170,0.35)"
+      sidebar-selected-background-color: "rgba(127,214,154,0.12)"
       label-badge-red: "#2a623d"
       rgb-primary-color: "42,98,61"
+      gh-gilt: "170,181,174"
+      gh-glow: "80,200,130"
     light:
       <<: *light_base
       primary-color: "#1a472a"
@@ -109,14 +282,23 @@ Great Hall Serpent:
       sidebar-selected-text-color: "#1a472a"
       sidebar-selected-icon-color: "#1a472a"
       state-icon-active-color: "#1a472a"
+      ha-card-header-color: "#1a472a"
+      input-hover-line-color: "#1a472a"
       rgb-primary-color: "26,71,42"
+      gh-gilt: "90,100,94"
+      gh-glow: "40,130,80"
 
 Great Hall Eagle:
+  card-mod-theme: Great Hall Eagle
+  card-mod-card: *cm_card
+  card-mod-root: *cm_root
+  card-mod-sidebar: *cm_sidebar
+  card-mod-more-info: *cm_more
   modes:
     dark:
       <<: *dark_base
-      primary-color: "#2b4a8c"                     # eagle blue
-      accent-color: "#b08d57"                      # bronze
+      primary-color: "#2b4a8c"
+      accent-color: "#b08d57"
       mdc-theme-primary: "#2b4a8c"
       switch-checked-color: "#b08d57"
       switch-checked-track-color: "#2b4a8c"
@@ -125,12 +307,18 @@ Great Hall Eagle:
       sidebar-selected-text-color: "#8fb0ff"
       sidebar-selected-icon-color: "#8fb0ff"
       app-header-text-color: "#cda56a"
+      ha-card-header-color: "#cda56a"
       state-icon-color: "#b08d57"
       state-icon-active-color: "#8fb0ff"
       divider-color: "rgba(176,141,87,0.25)"
-      ha-card-border-color: "rgba(176,141,87,0.35)"
+      input-idle-line-color: "rgba(176,141,87,0.35)"
+      input-hover-line-color: "#b08d57"
+      scrollbar-thumb-color: "rgba(176,141,87,0.35)"
+      sidebar-selected-background-color: "rgba(143,176,255,0.12)"
       label-badge-red: "#2b4a8c"
       rgb-primary-color: "43,74,140"
+      gh-gilt: "176,141,87"
+      gh-glow: "110,150,255"
     light:
       <<: *light_base
       primary-color: "#0e1a40"
@@ -143,15 +331,25 @@ Great Hall Eagle:
       sidebar-selected-text-color: "#0e1a40"
       sidebar-selected-icon-color: "#0e1a40"
       state-icon-active-color: "#0e1a40"
+      ha-card-header-color: "#0e1a40"
+      input-hover-line-color: "#0e1a40"
       rgb-primary-color: "14,26,64"
+      gh-gilt: "122,90,42"
+      gh-glow: "63,111,176"
 
 Great Hall Badger:
+  card-mod-theme: Great Hall Badger
+  card-mod-card: *cm_card
+  card-mod-root: *cm_root
+  card-mod-sidebar: *cm_sidebar
+  card-mod-more-info: *cm_more
   modes:
     dark:
       <<: *dark_base
-      primary-color: "#e0a800"                     # badger yellow
-      accent-color: "#8c7a5b"                      # warm tan, stands in for the black
+      primary-color: "#e0a800"
+      accent-color: "#8c7a5b"
       mdc-theme-primary: "#e0a800"
+      text-primary-color: "#14110f"
       switch-checked-color: "#e0a800"
       switch-checked-track-color: "#8c6a00"
       slider-color: "#e0a800"
@@ -159,10 +357,18 @@ Great Hall Badger:
       sidebar-selected-text-color: "#f2c94c"
       sidebar-selected-icon-color: "#f2c94c"
       app-header-text-color: "#f2c94c"
+      ha-card-header-color: "#f2c94c"
       state-icon-color: "#c9a227"
       state-icon-active-color: "#ffe08a"
+      divider-color: "rgba(224,168,0,0.25)"
+      input-idle-line-color: "rgba(224,168,0,0.35)"
+      input-hover-line-color: "#e0a800"
+      scrollbar-thumb-color: "rgba(224,168,0,0.35)"
+      sidebar-selected-background-color: "rgba(242,201,76,0.12)"
       label-badge-red: "#e0a800"
       rgb-primary-color: "224,168,0"
+      gh-gilt: "224,168,0"
+      gh-glow: "255,210,90"
     light:
       <<: *light_base
       primary-color: "#b07f00"
@@ -175,4 +381,8 @@ Great Hall Badger:
       sidebar-selected-text-color: "#7a5a00"
       sidebar-selected-icon-color: "#7a5a00"
       state-icon-active-color: "#b07f00"
+      ha-card-header-color: "#7a5a00"
+      input-hover-line-color: "#7a5a00"
       rgb-primary-color: "176,127,0"
+      gh-gilt: "176,127,0"
+      gh-glow: "230,170,40"

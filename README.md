@@ -1,6 +1,17 @@
 # Great Hall Themes for Home Assistant
 
-Four castle-hall themes for Home Assistant. Each has a dark mode (a vaulted hall by candlelight) and a light mode (aged parchment), with serif type, gilt card borders, and house-style colors on switches, sliders, and the sidebar.
+Four castle-hall themes for Home Assistant. Each has a dark mode (a vaulted hall by candlelight) and a light mode (aged parchment), with serif type and house-style colors throughout.
+
+With [card-mod](https://github.com/thomasloven/lovelace-card-mod) installed it goes further:
+
+- **Cards** get a thin gilt frame with corner brackets, a faint candle glow, stone-course texture, and a glow on hover. Card titles are small-caps with a gilt rule and a gentle flicker.
+- **Sidebar** becomes a stone wall with a gilt rail. The selected item gets a gilt bar and a candle-lit wash.
+- **Dashboard header** gets a gilt underline and small-caps title.
+- **Dashboard background** is a candlelit vignette over stone courses (dark) or mottled parchment (light).
+- **Dialogs** get a gilt outline and glow.
+- **State colors** (lights, climate, locks, success/warning/error) are retuned to candle, ember, and potion tones.
+
+Without card-mod you still get the palette, fonts, background, and state colors.
 
 | Theme | Colors |
 |---|---|
@@ -10,6 +21,8 @@ Four castle-hall themes for Home Assistant. Each has a dark mode (a vaulted hall
 | Great Hall Badger | Yellow and black |
 
 ## Install with HACS
+
+For the full look, install **card-mod** from HACS (Dashboard category) first.
 
 1. In HACS, open the three-dot menu and choose **Custom repositories**.
 2. Add this repository's URL with category **Theme**.
