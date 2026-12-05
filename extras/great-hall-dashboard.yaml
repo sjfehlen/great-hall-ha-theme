@@ -6,6 +6,9 @@
 # Paste into a new dashboard's raw configuration editor (url_path: great-hall).
 # Needs the auto-entities card (HACS). Swap the placeholder entity and area IDs for your own.
 # Only one room subpage is shown at the end; copy it for each area you have.
+# Lists skip anything with the label hide_in_the_great_hall (create it in Settings > Labels) and
+# diagnostic/config entities (except on the Reparo and Episkey pages, where they are the content).
+# The auto-entities area filter takes the area ID (living_room), not its name.
 views:
   # ---------------------------------------------------------------- overview
   - title: The Great Hall
@@ -23,6 +26,8 @@ views:
 
           {{ 'Good morning' if now().hour < 12 else ('Good afternoon' if now().hour < 18 else 'Good evening') }}.
           The candles are lit and the wards are up.
+        card_mod:
+          style: 'ha-card { border: none !important; background: none !important; box-shadow: none !important; } ha-card::before, ha-card::after { display: none !important; }'
     sections:
       - type: grid
         cards:
@@ -30,7 +35,7 @@ views:
           - type: tile
             entity: climate.thermostat
             name: The Hearth
-            features: [{type: target-temperature}]
+            features: [type: target-temperature]
             grid_options: {columns: 12}
           - type: tile
             entity: vacuum.robot_vacuum
@@ -46,21 +51,39 @@ views:
       - type: grid
         cards:
           - {type: heading, heading: Rooms, heading_style: title, icon: mdi:castle}
-          # One area card per room; navigation_path opens that room's subpage.
-          - {type: area, area: living_room, navigation_path: /great-hall/area-living_room, grid_options: {columns: 6, rows: 2}}
-          - {type: area, area: kitchen, navigation_path: /great-hall/area-kitchen, grid_options: {columns: 6, rows: 2}}
+          # A parchment map: draw your own floor plan as an SVG data URI and lay one
+          # transparent clickable image over each room. left/top are the room's centre
+          # as a percentage of the map, width/height its size. Replace the two rooms below.
+          - type: picture-elements
+            image: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 900 500'><rect width='900' height='500' fill='%23e6d3a3'/><rect x='40' y='40' width='400' height='420' fill='none' stroke='%233b2a1a' stroke-width='5'/><rect x='440' y='40' width='420' height='420' fill='none' stroke='%233b2a1a' stroke-width='5'/><text x='240' y='260' text-anchor='middle' font-size='36' font-style='italic' fill='%233b2a1a'>Living Room</text><text x='650' y='260' text-anchor='middle' font-size='36' font-style='italic' fill='%233b2a1a'>Kitchen</text></svg>"
+            elements:
+              - type: image
+                image: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg'/>"
+                title: Living Room
+                tap_action: {action: navigate, navigation_path: /great-hall/area-living_room}
+                style: {left: 26.7%, top: 50%, width: 44.4%, height: 84%, cursor: pointer}
+              - type: image
+                image: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg'/>"
+                title: Kitchen
+                tap_action: {action: navigate, navigation_path: /great-hall/area-kitchen}
+                style: {left: 72.2%, top: 50%, width: 46.7%, height: 84%, cursor: pointer}
+            card_mod:
+              style: |
+                ha-card { border: none !important; background: none !important; overflow: hidden; }
+                ha-card::after { display: none !important; }
+                #root > hui-image-element:hover { background: rgba(255,215,120,.22); }
       - type: grid
         cards:
           - {type: heading, heading: Spellbook, heading_style: title, icon: mdi:book-open-page-variant}
-          - {type: shortcut, label: Lumos · Lights, icon: 'mdi:lightbulb-on-outline', tap_action: {action: navigate, navigation_path: /great-hall/lumos}, grid_options: {columns: 6, rows: 1}}
-          - {type: shortcut, label: Protego · Security, icon: 'mdi:shield-half-full', tap_action: {action: navigate, navigation_path: /great-hall/protego}, grid_options: {columns: 6, rows: 1}}
-          - {type: shortcut, label: Incendio · Climate, icon: 'mdi:fire', tap_action: {action: navigate, navigation_path: /great-hall/incendio}, grid_options: {columns: 6, rows: 1}}
-          - {type: shortcut, label: Sonorus · Media, icon: 'mdi:speaker-wireless', tap_action: {action: navigate, navigation_path: /great-hall/sonorus}, grid_options: {columns: 6, rows: 1}}
-          - {type: shortcut, label: Scourgify · Cleaning, icon: 'mdi:broom', tap_action: {action: navigate, navigation_path: /great-hall/scourgify}, grid_options: {columns: 6, rows: 1}}
-          - {type: shortcut, label: Accio · To-do, icon: 'mdi:magic-staff', tap_action: {action: navigate, navigation_path: /great-hall/accio}, grid_options: {columns: 6, rows: 1}}
-          - {type: shortcut, label: Meteolojinx · Weather, icon: 'mdi:weather-partly-rainy', tap_action: {action: navigate, navigation_path: /great-hall/meteolojinx}, grid_options: {columns: 6, rows: 1}}
-          - {type: shortcut, label: Reparo · Updates, icon: 'mdi:hammer-wrench', tap_action: {action: navigate, navigation_path: /great-hall/reparo}, grid_options: {columns: 6, rows: 1}}
-          - {type: shortcut, label: Episkey · Batteries, icon: 'mdi:battery-heart-variant', tap_action: {action: navigate, navigation_path: /great-hall/episkey}, grid_options: {columns: 6, rows: 1}}
+          - {type: shortcut, label: Lumos, icon: 'mdi:lightbulb-on-outline', tap_action: {action: navigate, navigation_path: /great-hall/lumos}, grid_options: {columns: 6, rows: 1}}
+          - {type: shortcut, label: Protego, icon: 'mdi:shield-half-full', tap_action: {action: navigate, navigation_path: /great-hall/protego}, grid_options: {columns: 6, rows: 1}}
+          - {type: shortcut, label: Incendio, icon: 'mdi:fire', tap_action: {action: navigate, navigation_path: /great-hall/incendio}, grid_options: {columns: 6, rows: 1}}
+          - {type: shortcut, label: Sonorus, icon: 'mdi:speaker-wireless', tap_action: {action: navigate, navigation_path: /great-hall/sonorus}, grid_options: {columns: 6, rows: 1}}
+          - {type: shortcut, label: Scourgify, icon: 'mdi:broom', tap_action: {action: navigate, navigation_path: /great-hall/scourgify}, grid_options: {columns: 6, rows: 1}}
+          - {type: shortcut, label: Accio, icon: 'mdi:magic-staff', tap_action: {action: navigate, navigation_path: /great-hall/accio}, grid_options: {columns: 6, rows: 1}}
+          - {type: shortcut, label: Meteolojinx, icon: 'mdi:weather-partly-rainy', tap_action: {action: navigate, navigation_path: /great-hall/meteolojinx}, grid_options: {columns: 6, rows: 1}}
+          - {type: shortcut, label: Reparo, icon: 'mdi:hammer-wrench', tap_action: {action: navigate, navigation_path: /config/updates}, grid_options: {columns: 6, rows: 1}}
+          - {type: shortcut, label: Episkey, icon: 'mdi:battery-heart-variant', tap_action: {action: navigate, navigation_path: /great-hall/episkey}, grid_options: {columns: 6, rows: 1}}
 
   # ------------------------------------------------------------------- Lumos
   - title: Lumos
@@ -91,10 +114,13 @@ views:
               include:
                 - domain: light
                   state: 'on'
-                  options: {type: tile, features: [{type: light-brightness}]}
+                  options: {type: tile, features: [type: light-brightness]}
               exclude:
                 - {state: unavailable}
                 - {state: unknown}
+                - {label: hide_in_the_great_hall}
+                - {entity_category: diagnostic}
+                - {entity_category: config}
             else: {type: markdown, content: All is dark. Cast Lumos.}
       - type: grid
         cards:
@@ -103,8 +129,8 @@ views:
           - type: custom:auto-entities
             card: {type: entities, title: Living Room}
             filter:
-              include: [{domain: light, area: Living Room}]
-              exclude: [{state: unavailable}, {state: unknown}]
+              include: [{domain: light, area: living_room}]
+              exclude: [state: unavailable, state: unknown, label: hide_in_the_great_hall, entity_category: diagnostic, entity_category: config]
             show_empty: false
 
   # ----------------------------------------------------------------- Protego
@@ -130,6 +156,7 @@ views:
             card_param: cards
             filter:
               include: [{domain: person, options: {type: tile}}]
+              exclude: [label: hide_in_the_great_hall, entity_category: diagnostic, entity_category: config]
       - type: grid
         cards:
           - {type: heading, heading: Alohomora · doors & windows, heading_style: subtitle, icon: mdi:key-variant}
@@ -142,7 +169,7 @@ views:
                 - {domain: binary_sensor, attributes: {device_class: window}, options: {type: tile}}
                 - {domain: binary_sensor, attributes: {device_class: opening}, options: {type: tile}}
                 - {domain: lock, options: {type: tile}}
-              exclude: [{state: unavailable}, {state: unknown}]
+              exclude: [state: unavailable, state: unknown, label: hide_in_the_great_hall, entity_category: diagnostic, entity_category: config]
             else: {type: markdown, content: Every door and window is accounted for.}
           - {type: heading, heading: Revelio · motion & presence, heading_style: subtitle, icon: mdi:radar}
           - type: custom:auto-entities
@@ -152,7 +179,7 @@ views:
               include:
                 - {domain: binary_sensor, attributes: {device_class: motion}, options: {type: tile}}
                 - {domain: binary_sensor, attributes: {device_class: occupancy}, options: {type: tile}}
-              exclude: [{state: unavailable}, {state: unknown}]
+              exclude: [state: unavailable, state: unknown, label: hide_in_the_great_hall, entity_category: diagnostic, entity_category: config]
             else: {type: markdown, content: Nothing stirs.}
 
   # ---------------------------------------------------------------- Incendio
@@ -179,7 +206,7 @@ views:
             card_param: cards
             filter:
               include: [{domain: sensor, attributes: {device_class: temperature}, options: {type: tile}}]
-              exclude: [{state: unavailable}, {state: unknown}]
+              exclude: [state: unavailable, state: unknown, label: hide_in_the_great_hall, entity_category: diagnostic, entity_category: config]
       - type: grid
         cards:
           - {type: heading, heading: Humidity, heading_style: subtitle, icon: mdi:water-percent}
@@ -188,7 +215,7 @@ views:
             card_param: cards
             filter:
               include: [{domain: sensor, attributes: {device_class: humidity}, options: {type: tile}}]
-              exclude: [{state: unavailable}, {state: unknown}]
+              exclude: [state: unavailable, state: unknown, label: hide_in_the_great_hall, entity_category: diagnostic, entity_category: config]
           - {type: heading, heading: Ventus · fans, heading_style: subtitle, icon: mdi:fan}
           - type: custom:auto-entities
             card: {type: grid, columns: 2, square: false}
@@ -197,7 +224,7 @@ views:
               include:
                 - {domain: fan, options: {type: tile}}
                 - {domain: humidifier, options: {type: tile}}
-              exclude: [{state: unavailable}, {state: unknown}]
+              exclude: [state: unavailable, state: unknown, label: hide_in_the_great_hall, entity_category: diagnostic, entity_category: config]
 
   # ----------------------------------------------------------------- Sonorus
   - title: Sonorus
@@ -218,10 +245,11 @@ views:
               include:
                 - domain: media_player
                   state: playing
-                  options: {type: tile, features: [{type: media-player-playback}, {type: media-player-volume-slider}]}
+                  options: {type: tile, features: [type: media-player-playback, type: media-player-volume-slider]}
                 - domain: media_player
                   state: paused
-                  options: {type: tile, features: [{type: media-player-playback}, {type: media-player-volume-slider}]}
+                  options: {type: tile, features: [type: media-player-playback, type: media-player-volume-slider]}
+              exclude: [label: hide_in_the_great_hall, entity_category: diagnostic, entity_category: config]
             else: {type: markdown, content: Silence in the hall.}
       - type: grid
         cards:
@@ -231,7 +259,7 @@ views:
             card_param: cards
             filter:
               include: [{domain: media_player, options: {type: tile}}]
-              exclude: [{state: unavailable}, {state: unknown}]
+              exclude: [state: unavailable, state: unknown, label: hide_in_the_great_hall, entity_category: diagnostic, entity_category: config]
 
   # --------------------------------------------------------------- Scourgify
   - title: Scourgify
@@ -264,8 +292,8 @@ views:
       - type: grid
         cards:
           - {type: heading, heading: Accio · lists, heading_style: title, icon: mdi:magic-staff}
-          - {type: todo-list, entity: todo.shopping_list, name: Shopping, hide_completed: true}
-          - {type: todo-list, entity: todo.chores, name: Chores, hide_completed: true}
+          - {type: todo-list, entity: todo.shopping_list, name: Shopping, hide_completed: true, title: Shopping}
+          - {type: todo-list, entity: todo.chores, name: Chores, hide_completed: true, title: Chores}
 
   # ------------------------------------------------------------- Meteolojinx
   - title: Meteolojinx
@@ -302,6 +330,7 @@ views:
             card_param: cards
             filter:
               include: [{domain: update, state: 'on', options: {type: tile}}]
+              exclude: [label: hide_in_the_great_hall]
             else: {type: markdown, content: Nothing needs mending.}
 
   # ----------------------------------------------------------------- Episkey
@@ -322,7 +351,7 @@ views:
             filter:
               include:
                 - {domain: sensor, attributes: {device_class: battery}, state: '<30', options: {type: tile}}
-              exclude: [{state: unavailable}, {state: unknown}]
+              exclude: [state: unavailable, state: unknown, label: hide_in_the_great_hall]
             sort: {method: state, numeric: true}
             else: {type: markdown, content: Everyone is in good health.}
 
@@ -343,19 +372,19 @@ views:
             card: {type: grid, columns: 2, square: false}
             card_param: cards
             filter:
-              include: [{domain: light, area: Living Room, options: {type: tile, features: [{type: light-brightness}]}}]
-              exclude: [{state: unavailable}, {state: unknown}]
+              include: [{domain: light, area: living_room, options: {type: tile, features: [type: light-brightness]}}]
+              exclude: [state: unavailable, state: unknown, label: hide_in_the_great_hall, entity_category: diagnostic, entity_category: config]
           - {type: heading, heading: Incendio & Glacius, heading_style: subtitle, icon: mdi:fire}
           - type: custom:auto-entities
             card: {type: grid, columns: 2, square: false}
             card_param: cards
             filter:
               include:
-                - {domain: climate, area: Living Room, options: {type: tile}}
-                - {domain: fan, area: Living Room, options: {type: tile}}
-                - {domain: sensor, area: Living Room, attributes: {device_class: temperature}, options: {type: tile}}
-                - {domain: sensor, area: Living Room, attributes: {device_class: humidity}, options: {type: tile}}
-              exclude: [{state: unavailable}, {state: unknown}]
+                - {domain: climate, area: living_room, options: {type: tile}}
+                - {domain: fan, area: living_room, options: {type: tile}}
+                - {domain: sensor, area: living_room, attributes: {device_class: temperature}, options: {type: tile}}
+                - {domain: sensor, area: living_room, attributes: {device_class: humidity}, options: {type: tile}}
+              exclude: [state: unavailable, state: unknown, label: hide_in_the_great_hall, entity_category: diagnostic, entity_category: config]
       - type: grid
         cards:
           - {type: heading, heading: Protego, heading_style: subtitle, icon: 'mdi:shield-half-full'}
@@ -364,14 +393,14 @@ views:
             card_param: cards
             filter:
               include:
-                - {domain: binary_sensor, area: Living Room, attributes: {device_class: door}, options: {type: tile}}
-                - {domain: binary_sensor, area: Living Room, attributes: {device_class: window}, options: {type: tile}}
-                - {domain: binary_sensor, area: Living Room, attributes: {device_class: motion}, options: {type: tile}}
-              exclude: [{state: unavailable}, {state: unknown}]
+                - {domain: binary_sensor, area: living_room, attributes: {device_class: door}, options: {type: tile}}
+                - {domain: binary_sensor, area: living_room, attributes: {device_class: window}, options: {type: tile}}
+                - {domain: binary_sensor, area: living_room, attributes: {device_class: motion}, options: {type: tile}}
+              exclude: [state: unavailable, state: unknown, label: hide_in_the_great_hall, entity_category: diagnostic, entity_category: config]
           - {type: heading, heading: Sonorus, heading_style: subtitle, icon: mdi:speaker-wireless}
           - type: custom:auto-entities
             card: {type: grid, columns: 1, square: false}
             card_param: cards
             filter:
-              include: [{domain: media_player, area: Living Room, options: {type: tile}}]
-              exclude: [{state: unavailable}, {state: unknown}]
+              include: [{domain: media_player, area: living_room, options: {type: tile}}]
+              exclude: [state: unavailable, state: unknown, label: hide_in_the_great_hall, entity_category: diagnostic, entity_category: config]
