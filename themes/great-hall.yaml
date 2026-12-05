@@ -388,23 +388,34 @@ Great Hall Badger:
       gh-glow: "230,170,40"
 
 # TEMPORARY diagnostics, to be removed.
-Great Hall Test A:
-  card-mod-theme: Great Hall Test A
-  primary-color: "#ae0001"
-  card-mod-card: |
-    ha-card { outline: 4px solid red !important; }
-  card-mod-root: |
-    .toolbar, .header { border-bottom: 8px solid lime !important; }
-  card-mod-sidebar: |
-    :host { border-right: 8px solid blue !important; }
-
-Great Hall Test B:
-  card-mod-theme: Great Hall Test B
-  primary-color: "#2b4a8c"
-  gh-gilt: "255,0,255"
+# C: modes structure + simple card-mod CSS using a var defined inside modes.
+Great Hall Test C:
+  card-mod-theme: Great Hall Test C
   card-mod-card: |
     ha-card { outline: 4px solid rgb(var(--gh-gilt)) !important; }
   card-mod-root: |
     .toolbar, .header { border-bottom: 8px solid rgb(var(--gh-gilt)) !important; }
   card-mod-sidebar: |
     :host { border-right: 8px solid rgb(var(--gh-gilt)) !important; }
+  modes:
+    dark:
+      primary-color: "#2b4a8c"
+      gh-gilt: "255,0,255"
+    light:
+      primary-color: "#2b4a8c"
+      gh-gilt: "255,0,255"
+
+# D: no modes; the REAL card-mod CSS blocks with their variables defined at top level.
+Great Hall Test D:
+  card-mod-theme: Great Hall Test D
+  primary-color: "#ae0001"
+  app-header-background-color: "#3a2a17"
+  sidebar-background-color: "#d8c79c"
+  card-background-color: "#f4ead0"
+  gh-gilt: "138,106,16"
+  gh-glow: "217,142,4"
+  gh-ink: "90,60,20"
+  card-mod-card: *cm_card
+  card-mod-root: *cm_root
+  card-mod-sidebar: *cm_sidebar
+  card-mod-more-info: *cm_more
