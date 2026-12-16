@@ -405,3 +405,23 @@ def test_seals_are_pictures(themes: dict) -> None:
             match = re.fullmatch(r'url\("data:image/svg\+xml,(.*)"\)', mode["gh-seal"])
             assert match
             assert ET.fromstring(unquote(match[1])).tag == f"{_SVG}svg"
+
+
+def test_nothing_loops(themes: dict) -> None:
+    """No style animates forever: a wall tablet repaints every frame of a loop.
+
+    Glows and rings stay, still. Transitions on hover are fine.
+    """
+    for name, theme in themes.items():
+        for key, css in theme.items():
+            if key.startswith("uix-"):
+                assert "animation" not in css and "@keyframes" not in css, (name, key)
+
+
+def test_seal_emblems_stand_out() -> None:
+    """Each house's emblem stands out from the wax of its seal, at 3:1."""
+    for house in build.HOUSES:
+        svg = build.seal(house, "dark")
+        wax = re.search(r"<circle r='26' fill='(#[0-9a-f]{6})'", svg)[1]
+        drawn = re.findall(r"color='(#[0-9a-f]{6})'", svg)[-1]
+        assert contrast(drawn, wax) >= AA_NON_TEXT, house.name

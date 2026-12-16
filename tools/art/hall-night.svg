@@ -5,7 +5,7 @@
 <radialGradient id='g'><stop offset='0' stop-color='$glow' stop-opacity='.08'/><stop offset='1' stop-color='$glow' stop-opacity='0'/></radialGradient>
 <radialGradient id='d' cx='.5' cy='.35' r='.75'><stop offset='.55' stop-color='$page' stop-opacity='0'/><stop offset='1' stop-color='$page' stop-opacity='.85'/></radialGradient>
 <symbol id='win' overflow='visible'><path d='M-55 440V120Q-55 40 0 0Q55 40 55 120V440Z' fill='url(#w)' stroke='$tracery' stroke-width='6'/><path d='M0 30V440M-55 250H55' stroke='$tracery' stroke-width='4' fill='none'/><circle cy='95' r='20' fill='none' stroke='$tracery' stroke-width='4'/></symbol>
-<symbol id='ban' overflow='visible'><path d='M-30 0H30V190L0 165-30 190Z' fill='$banner' stroke='$trim' stroke-width='3'/><path d='M-30 0H30V18H-30Z' fill='$banner_shade'/><g transform='translate(0 85) scale(.75)' fill='$trim' color='$trim'>$charge</g></symbol>
+<symbol id='ban' overflow='visible'><path d='M-30 0H30V190L0 165-30 190Z' fill='$banner' stroke='$trim' stroke-width='3'/><path d='M-30 0H30V18H-30Z' fill='$banner_shade'/><g transform='translate(0 85) scale(.75)'>$charge</g></symbol>
 <symbol id='c' overflow='visible'><circle r='26' fill='url(#g)'/><rect x='-3' y='2' width='6' height='24' rx='1' fill='$candle'/><ellipse class='spark' cy='-3' rx='2.5' ry='5' fill='$flame'/></symbol>
 </defs>
 <rect width='1600' height='1000' fill='url(#v)'/>

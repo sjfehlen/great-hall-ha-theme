@@ -449,31 +449,63 @@ def _candles() -> str:
 CANDLES = _candles()
 
 
-# A blob of wax, poured a little unevenly, and the ring the seal leaves.
+# The house emblems, from game-icons.net (CC BY 3.0): see the file.
+EMBLEMS = json.loads((TOOLS / "art" / "emblems.json").read_text())["emblems"]
+
+
+def emblem(house: House, size: float, colour: str, dx: float = 0, dy: float = 0) -> str:
+    """Return the house emblem in a square box of `size`, centred on 0,0."""
+    icon = EMBLEMS[house.emblem]
+    k = size / icon["size"]
+    return (
+        f"<g transform='translate({dx - size / 2:g} {dy - size / 2:g}) scale({k:.5f})' "
+        f"color='{colour}' fill='{colour}'>{icon['body'].replace(chr(34), chr(39))}</g>"
+    )
+
+
+# A blob of wax, poured a little unevenly.
 _WAX = (
     "M0-37C9-37 13-31 21-30S35-22 34-13 38 2 35 9 33 24 24 30 11 37 1 36-11 38-20 32"
     "-33 26-35 16-39 4-35-6-37-20-27-27-17-36-9-36 0-37Z"
 )
 
 
-def seal(house: House, mode: str) -> str:
-    """Return the house seal: its charge in gold, pressed into its wax."""
+def seal_colours(house: House) -> tuple[str, str, str, str]:
+    """Return a seal's wax lit, its wax, its wax in shadow, and its emblem."""
     steps = scale(house.primary_hue, house.primary_chroma)
-    wax, rim = steps["40"], steps["30"]
-    gold = triplet_hex(house.gilt["dark"])
+    if house.seal == "coal":
+        return steps["70"], steps["60"], steps["40"], HALL["dark"]["page"]
+    return steps["40"], steps["20"], steps["10"], triplet_hex(house.gilt["dark"])
+
+
+def seal(house: House, mode: str) -> str:
+    """Return the house seal: its emblem in gold, pressed into its wax.
+
+    The wax is lit from the top left, the pressed disc is a little shadowed
+    at its edge, and the emblem stands up from it with a shadow of its own.
+    """
+    light, wax, deep, gold = seal_colours(house)
+    # Ids of its own, in case two seals ever share a page.
+    w, p = f"w{house.emblem[:3]}", f"p{house.emblem[:3]}"
     return (
-        "<svg xmlns='http://www.w3.org/2000/svg' viewBox='-40 -40 80 80'>"
-        f"<path d='{_WAX}' fill='{wax}'/>"
-        f"<circle r='25' fill='none' stroke='{rim}' stroke-width='3'/>"
-        f"<circle r='22' fill='none' stroke='{gold}' stroke-opacity='.55' stroke-width='1'/>"
-        f"<g transform='scale(.62)' fill='{gold}' color='{gold}'>{house.charge}</g></svg>"
+        "<svg xmlns='http://www.w3.org/2000/svg' viewBox='-40 -40 80 80'><defs>"
+        f"<radialGradient id='{w}' cx='.36' cy='.3' r='.8'><stop offset='0' stop-color='{light}'/>"
+        f"<stop offset='.5' stop-color='{wax}'/><stop offset='1' stop-color='{deep}'/></radialGradient>"
+        f"<radialGradient id='{p}'><stop offset='.78' stop-color='{deep}' stop-opacity='0'/>"
+        f"<stop offset='1' stop-color='{deep}' stop-opacity='.85'/></radialGradient></defs>"
+        f"<path d='{_WAX}' fill='url(#{w})'/>"
+        f"<circle r='26' fill='{wax}'/><circle r='26' fill='url(#{p})'/>"
+        f"<circle r='26' cx='.8' cy='1' fill='none' stroke='{light}' stroke-opacity='.45'/>"
+        + emblem(house, 38, deep, 1, 1.2)
+        + emblem(house, 38, gold)
+        + "</svg>"
     )
 
 
 def scene(mode: str, house: House, art: dict[str, str]) -> str:
     """Return the scene for a house and mode, as SVG."""
     template = Template((TOOLS / "art" / f"hall-{'night' if mode == 'dark' else 'day'}.svg").read_text())
-    svg = template.substitute(art, charge=house.charge, candles=CANDLES)
+    svg = template.substitute(art, charge=emblem(house, 60, art["trim"]), candles=CANDLES)
     return re.sub(r">\s+<", "><", svg).strip()
 
 

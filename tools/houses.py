@@ -58,9 +58,12 @@ class House:
     # `r,g,b` so CSS can lay them over at any opacity.
     gilt: dict[str, str]
     glow: dict[str, str]
-    # A simple heraldic charge for the banners, as SVG drawn in a box from
-    # -30 to 30, stroked and filled with `currentColor`.
-    charge: str
+    # The house emblem on its banners and seal: a name in
+    # tools/art/emblems.json.
+    emblem: str
+    # How the seal is struck: "metal", the house metal on dark wax, or
+    # "coal", a black emblem on bright wax.
+    seal: str = "metal"
     status_hues: dict[str, float] = field(default_factory=dict)
 
 
@@ -78,12 +81,7 @@ HOUSES = (
         accent_chroma=0.14,
         gilt={"dark": "211,166,37", "light": "138,106,16"},
         glow={"dark": "255,170,70", "light": "217,142,4"},
-        # A sun in splendour.
-        charge=(
-            "<circle r='9'/><path d='M0-26 3-12-3-12ZM0 26 3 12-3 12ZM-26 0-12 3-12-3Z"
-            "M26 0 12 3 12-3ZM-18-18-6-10-10-6ZM18 18 6 10 10 6ZM18-18 10-6 6-10Z"
-            "M-18 18-10 6-6 10Z'/>"
-        ),
+        emblem="lion",
         status_hues={"danger": 4},
     ),
     House(
@@ -99,11 +97,7 @@ HOUSES = (
         accent_chroma=0.015,
         gilt={"dark": "170,181,174", "light": "90,100,94"},
         glow={"dark": "80,200,130", "light": "40,130,80"},
-        # A serpent, coiled once.
-        charge=(
-            "<path fill='none' stroke='currentColor' stroke-width='5' stroke-linecap='round' "
-            "d='M-14 24C-26 12-6 4 0 0S20-14 8-22C2-26-6-22-6-16'/><circle cx='-6' cy='-16' r='4'/>"
-        ),
+        emblem="snake",
         status_hues={"success": 215},
     ),
     House(
@@ -119,11 +113,7 @@ HOUSES = (
         accent_chroma=0.09,
         gilt={"dark": "176,141,87", "light": "122,90,42"},
         glow={"dark": "110,150,255", "light": "63,111,176"},
-        # Wings spread: three chevrons.
-        charge=(
-            "<path fill='none' stroke='currentColor' stroke-width='5' stroke-linejoin='round' "
-            "d='M-26-6 0 8 26-6M-22 6 0 18 22 6M-16 18 0 26 16 18'/><circle cy='-12' r='6'/>"
-        ),
+        emblem="eagle-head",
     ),
     House(
         name="Great Hall Badger",
@@ -138,11 +128,8 @@ HOUSES = (
         accent_chroma=0.04,
         gilt={"dark": "224,168,0", "light": "176,127,0"},
         glow={"dark": "255,210,90", "light": "230,170,40"},
-        # A bend between two paws: a diagonal stripe and two pads.
-        charge=(
-            "<path d='M-26-18-18-26 26 18 18 26Z'/><circle cx='-12' cy='12' r='7'/>"
-            "<circle cx='12' cy='-12' r='7'/>"
-        ),
+        emblem="badger",
+        seal="coal",
         status_hues={"danger": 5, "warning": 44},
     ),
 )

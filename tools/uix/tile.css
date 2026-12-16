@@ -32,12 +32,12 @@ ha-card.active {
     repeating-linear-gradient(0deg, rgba(var(--gh-ink), .025) 0 1px, transparent 1px 38px);
 }
 
-/* Lights that are on glow in their own colour, and flicker like a flame. */
+/* Lights that are on glow in their own colour, like a flame. */
 ha-tile-icon[data-domain="light"][data-state="on"] {
   filter: drop-shadow(0 0 6px color-mix(in srgb, var(--tile-color) 70%, transparent));
 }
 
-/* Wards: an armed alarm and a locked lock wear a shimmering ring. */
+/* Wards: an armed alarm and a locked lock wear a glowing ring. */
 ha-tile-icon[data-domain="alarm_control_panel"][data-state^="armed"],
 ha-tile-icon[data-domain="lock"][data-state="locked"] {
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--tile-color) 55%, transparent), 0 0 10px color-mix(in srgb, var(--tile-color) 45%, transparent);
@@ -64,22 +64,3 @@ ha-tile-icon[data-domain="media_player"][data-state="playing"] {
   filter: drop-shadow(0 0 5px color-mix(in srgb, var(--tile-color) 55%, transparent));
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  ha-tile-icon[data-domain="light"][data-state="on"] { animation: gh-candle 4.2s ease-in-out infinite; }
-  ha-tile-icon[data-domain="climate"][data-state="heat"] { animation: gh-ember 3.4s ease-in-out infinite; }
-  ha-tile-icon[data-domain="alarm_control_panel"][data-state^="armed"],
-  ha-tile-icon[data-domain="lock"][data-state="locked"] { animation: gh-ward 5s ease-in-out infinite; }
-  @keyframes gh-candle {
-    0%, 100% { filter: drop-shadow(0 0 6px color-mix(in srgb, var(--tile-color) 70%, transparent)); }
-    40% { filter: drop-shadow(0 0 10px color-mix(in srgb, var(--tile-color) 85%, transparent)); }
-    70% { filter: drop-shadow(0 0 5px color-mix(in srgb, var(--tile-color) 60%, transparent)); }
-  }
-  @keyframes gh-ember {
-    0%, 100% { filter: drop-shadow(0 0 5px color-mix(in srgb, var(--state-climate-heat-color) 60%, transparent)); }
-    50% { filter: drop-shadow(0 0 10px color-mix(in srgb, var(--state-climate-heat-color) 85%, transparent)); }
-  }
-  @keyframes gh-ward {
-    0%, 100% { box-shadow: 0 0 0 2px color-mix(in srgb, var(--tile-color) 45%, transparent), 0 0 8px color-mix(in srgb, var(--tile-color) 30%, transparent); }
-    50% { box-shadow: 0 0 0 2px color-mix(in srgb, var(--tile-color) 75%, transparent), 0 0 16px color-mix(in srgb, var(--tile-color) 55%, transparent); }
-  }
-}
