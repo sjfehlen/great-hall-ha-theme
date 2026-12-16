@@ -1,0 +1,9 @@
+/* More-info: the house seal pressed beside the name, set in small caps. */
+.title {
+  padding-inline-start: 40px;
+  background: var(--gh-seal) left center / 32px 32px no-repeat;
+}
+.title .main {
+  font-variant: small-caps;
+  letter-spacing: .05em;
+}

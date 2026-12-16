@@ -1,0 +1,9 @@
+/* Sections: each is an alcove in the hall wall, arched at the top: deeper
+   than the stone around it by night, lit by the windows by day. Not while
+   editing the dashboard. */
+.container:not(.edit-mode) {
+  padding: 26px 12px 12px;
+  border-radius: 50% 50% 6px 6px / 36px 36px 6px 6px;
+  background: linear-gradient(180deg, rgba(var(--gh-ink), .03), transparent 40%), rgba(var(--gh-alcove), var(--gh-alcove-alpha));
+  box-shadow: inset 0 0 0 1px rgba(var(--gh-gilt), .18), inset 0 10px 22px rgba(var(--gh-alcove-shade), var(--gh-alcove-shade-alpha));
+}

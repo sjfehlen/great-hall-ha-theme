@@ -1,0 +1,85 @@
+/* Tile cards. The tile marks itself .active when on, and its icon carries
+   data-domain and data-state, so each kind of tile gets its own magic. */
+
+/* The name in small caps; the state beneath it in italic, like a note in ink. */
+ha-tile-info {
+  font-variant: small-caps;
+  letter-spacing: .04em;
+  --ha-tile-info-secondary-color: var(--secondary-text-color);
+}
+ha-tile-info [slot="secondary"] {
+  font-variant: normal;
+  letter-spacing: normal;
+  font-style: italic;
+}
+
+/* The icon is a wax seal: hand-poured, a touch uneven. */
+ha-tile-icon {
+  --tile-icon-border-radius: 47% 53% 50% 50% / 53% 47% 52% 48%;
+  --tile-icon-opacity: .22;
+  --tile-icon-hover-opacity: .38;
+  border-radius: 47% 53% 50% 50% / 53% 47% 52% 48%;
+  transition: filter .4s ease, box-shadow .4s ease, transform 180ms ease-in-out;
+}
+ha-tile-icon.image { border-radius: var(--ha-picture-border-radius, 6px); }
+ha-card.active ha-tile-icon { --tile-icon-opacity: .3; }
+
+/* A lit tile: the colour of what is on spreads from the seal like candlelight. */
+ha-card.active {
+  background-image:
+    radial-gradient(circle at 34px 50%, color-mix(in srgb, var(--tile-color) 14%, transparent), transparent 70%),
+    radial-gradient(ellipse at 0% 0%, rgba(var(--gh-glow), .09), transparent 55%),
+    repeating-linear-gradient(0deg, rgba(var(--gh-ink), .025) 0 1px, transparent 1px 38px);
+}
+
+/* Lights that are on glow in their own colour, and flicker like a flame. */
+ha-tile-icon[data-domain="light"][data-state="on"] {
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--tile-color) 70%, transparent));
+}
+
+/* Wards: an armed alarm and a locked lock wear a shimmering ring. */
+ha-tile-icon[data-domain="alarm_control_panel"][data-state^="armed"],
+ha-tile-icon[data-domain="lock"][data-state="locked"] {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--tile-color) 55%, transparent), 0 0 10px color-mix(in srgb, var(--tile-color) 45%, transparent);
+}
+
+/* Something left open: an amber ring, a ward that is down. */
+ha-tile-icon[data-domain="lock"][data-state="unlocked"],
+ha-tile-icon[data-domain="lock"][data-state="open"],
+ha-tile-icon[data-domain="cover"][data-state="open"] {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--warning-color) 60%, transparent);
+}
+
+/* The hearth: embers when heating, frost when cooling. */
+ha-tile-icon[data-domain="climate"][data-state="heat"],
+ha-tile-icon[data-domain="water_heater"]:not([data-state="off"]) {
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--state-climate-heat-color) 70%, transparent));
+}
+ha-tile-icon[data-domain="climate"][data-state="cool"] {
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--state-climate-cool-color) 70%, transparent));
+}
+
+/* Music playing: a soft halo. */
+ha-tile-icon[data-domain="media_player"][data-state="playing"] {
+  filter: drop-shadow(0 0 5px color-mix(in srgb, var(--tile-color) 55%, transparent));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  ha-tile-icon[data-domain="light"][data-state="on"] { animation: gh-candle 4.2s ease-in-out infinite; }
+  ha-tile-icon[data-domain="climate"][data-state="heat"] { animation: gh-ember 3.4s ease-in-out infinite; }
+  ha-tile-icon[data-domain="alarm_control_panel"][data-state^="armed"],
+  ha-tile-icon[data-domain="lock"][data-state="locked"] { animation: gh-ward 5s ease-in-out infinite; }
+  @keyframes gh-candle {
+    0%, 100% { filter: drop-shadow(0 0 6px color-mix(in srgb, var(--tile-color) 70%, transparent)); }
+    40% { filter: drop-shadow(0 0 10px color-mix(in srgb, var(--tile-color) 85%, transparent)); }
+    70% { filter: drop-shadow(0 0 5px color-mix(in srgb, var(--tile-color) 60%, transparent)); }
+  }
+  @keyframes gh-ember {
+    0%, 100% { filter: drop-shadow(0 0 5px color-mix(in srgb, var(--state-climate-heat-color) 60%, transparent)); }
+    50% { filter: drop-shadow(0 0 10px color-mix(in srgb, var(--state-climate-heat-color) 85%, transparent)); }
+  }
+  @keyframes gh-ward {
+    0%, 100% { box-shadow: 0 0 0 2px color-mix(in srgb, var(--tile-color) 45%, transparent), 0 0 8px color-mix(in srgb, var(--tile-color) 30%, transparent); }
+    50% { box-shadow: 0 0 0 2px color-mix(in srgb, var(--tile-color) 75%, transparent), 0 0 16px color-mix(in srgb, var(--tile-color) 55%, transparent); }
+  }
+}

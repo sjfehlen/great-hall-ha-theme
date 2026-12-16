@@ -1,0 +1,7 @@
+/* Inside the seal: a gilt rim, a little relief, light from above. */
+.container {
+  box-shadow:
+    inset 0 0 0 1px rgba(var(--gh-gilt), .55),
+    inset 0 2px 3px rgba(255, 255, 255, .07),
+    inset 0 -3px 6px rgba(0, 0, 0, .3);
+}

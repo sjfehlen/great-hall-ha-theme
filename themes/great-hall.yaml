@@ -8,7 +8,7 @@
 #   frontend:
 #     themes: !include_dir_merge_named themes
 # Colours, type, card edges and the hall behind the dashboard work on their
-# own. The castle styling (corner brackets, sidebar, header, dialogs) also
+# own. The castle styling (card glow, tiles, sidebar, header, dialogs) also
 # needs UI eXtension (uix) from HACS.
 #
 # Every bit of text reads at level AA, 4.5:1 or more, on every background
@@ -21,67 +21,161 @@
 # Danger leans to crimson-rose so it stays apart from the scarlet.
 Great Hall Lion:
   uix-theme: Great Hall Lion
-  uix-card: |
-    /* Cards: a gilt frame with corner brackets, a faint candle glow and stone courses. */
-    ha-card {
-      position: relative;
-      background-image:
-        radial-gradient(ellipse at 0% 0%, rgba(var(--gh-glow), .09), transparent 55%),
-        repeating-linear-gradient(0deg, rgba(var(--gh-ink), .025) 0 1px, transparent 1px 38px);
-      transition: box-shadow .25s ease, border-color .25s ease;
-    }
-    ha-card:hover {
-      border-color: rgba(var(--gh-gilt), .7);
-      box-shadow: 0 0 0 1px rgba(var(--gh-gilt), .15), 0 6px 26px rgba(var(--gh-glow), .16), var(--ha-card-box-shadow);
-    }
-    ha-card::after {
-      content: "";
-      position: absolute;
-      inset: 4px;
-      pointer-events: none;
-      z-index: 1;
-      opacity: .8;
-      --gh-bracket: linear-gradient(rgb(var(--gh-gilt)), rgb(var(--gh-gilt)));
-      background:
-        var(--gh-bracket) top left / 12px 2px no-repeat,
-        var(--gh-bracket) top left / 2px 12px no-repeat,
-        var(--gh-bracket) top right / 12px 2px no-repeat,
-        var(--gh-bracket) top right / 2px 12px no-repeat,
-        var(--gh-bracket) bottom left / 12px 2px no-repeat,
-        var(--gh-bracket) bottom left / 2px 12px no-repeat,
-        var(--gh-bracket) bottom right / 12px 2px no-repeat,
-        var(--gh-bracket) bottom right / 2px 12px no-repeat;
-    }
-    /* Card titles: small caps, a gilt rule, and a candle flicker. */
-    .card-header {
-      font-variant: small-caps;
-      letter-spacing: .09em;
-      color: var(--ha-card-header-color);
-      padding-bottom: 12px;
-      background: linear-gradient(90deg, rgba(var(--gh-gilt), .7), transparent 85%) 16px calc(100% - 4px) / calc(100% - 32px) 1px no-repeat;
-    }
-    @media (prefers-reduced-motion: no-preference) {
-      .card-header { animation: gh-flicker 5s ease-in-out infinite; }
-      @keyframes gh-flicker {
-        0%, 100% { text-shadow: 0 0 6px rgba(var(--gh-glow), .35); }
-        45% { text-shadow: 0 0 10px rgba(var(--gh-glow), .6); }
-        70% { text-shadow: 0 0 5px rgba(var(--gh-glow), .3); }
+  uix-card-yaml: |
+    ".": |
+      /* Cards: a thin gilt edge, a faint candle glow and stone courses. */
+      ha-card {
+        position: relative;
+        background-image:
+          radial-gradient(ellipse at 0% 0%, rgba(var(--gh-glow), .09), transparent 55%),
+          repeating-linear-gradient(0deg, rgba(var(--gh-ink), .025) 0 1px, transparent 1px 38px);
+        transition: box-shadow .25s ease, border-color .25s ease;
       }
-    }
-    /* No frame on heading rows ("Favorites", "Main Floor"), nor on a card
-       given the class gh-plain (uix: {class: gh-plain}). */
-    :host(hui-heading-card) ha-card,
-    ha-card[class*="heading"],
-    ha-card.gh-plain,
-    :host(.gh-plain) ha-card {
-      border: none !important;
-      box-shadow: none !important;
-      background: none !important;
-    }
-    :host(hui-heading-card) ha-card::after,
-    ha-card[class*="heading"]::after,
-    ha-card.gh-plain::after,
-    :host(.gh-plain) ha-card::after { display: none !important; }
+      ha-card:hover {
+        border-color: rgba(var(--gh-gilt), .7);
+        box-shadow: 0 0 0 1px rgba(var(--gh-gilt), .15), 0 6px 26px rgba(var(--gh-glow), .16), var(--ha-card-box-shadow);
+      }
+      /* Card titles: small caps, a gilt rule, and a candle flicker. */
+      .card-header {
+        font-variant: small-caps;
+        letter-spacing: .09em;
+        color: var(--ha-card-header-color);
+        padding-bottom: 12px;
+        background: linear-gradient(90deg, rgba(var(--gh-gilt), .7), transparent 85%) 16px calc(100% - 4px) / calc(100% - 32px) 1px no-repeat;
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        .card-header { animation: gh-flicker 5s ease-in-out infinite; }
+        @keyframes gh-flicker {
+          0%, 100% { text-shadow: 0 0 6px rgba(var(--gh-glow), .35); }
+          45% { text-shadow: 0 0 10px rgba(var(--gh-glow), .6); }
+          70% { text-shadow: 0 0 5px rgba(var(--gh-glow), .3); }
+        }
+      }
+      /* No frame on heading rows ("Favorites", "Main Floor"), nor on a card
+         given the class gh-plain (uix: {class: gh-plain}). */
+      :host(hui-heading-card) ha-card,
+      ha-card[class*="heading"],
+      ha-card.gh-plain,
+      :host(.gh-plain) ha-card {
+        border: none !important;
+        box-shadow: none !important;
+        background: none !important;
+      }
+      /* Tile cards. The tile marks itself .active when on, and its icon carries
+         data-domain and data-state, so each kind of tile gets its own magic. */
+
+      /* The name in small caps; the state beneath it in italic, like a note in ink. */
+      ha-tile-info {
+        font-variant: small-caps;
+        letter-spacing: .04em;
+        --ha-tile-info-secondary-color: var(--secondary-text-color);
+      }
+      ha-tile-info [slot="secondary"] {
+        font-variant: normal;
+        letter-spacing: normal;
+        font-style: italic;
+      }
+
+      /* The icon is a wax seal: hand-poured, a touch uneven. */
+      ha-tile-icon {
+        --tile-icon-border-radius: 47% 53% 50% 50% / 53% 47% 52% 48%;
+        --tile-icon-opacity: .22;
+        --tile-icon-hover-opacity: .38;
+        border-radius: 47% 53% 50% 50% / 53% 47% 52% 48%;
+        transition: filter .4s ease, box-shadow .4s ease, transform 180ms ease-in-out;
+      }
+      ha-tile-icon.image { border-radius: var(--ha-picture-border-radius, 6px); }
+      ha-card.active ha-tile-icon { --tile-icon-opacity: .3; }
+
+      /* A lit tile: the colour of what is on spreads from the seal like candlelight. */
+      ha-card.active {
+        background-image:
+          radial-gradient(circle at 34px 50%, color-mix(in srgb, var(--tile-color) 14%, transparent), transparent 70%),
+          radial-gradient(ellipse at 0% 0%, rgba(var(--gh-glow), .09), transparent 55%),
+          repeating-linear-gradient(0deg, rgba(var(--gh-ink), .025) 0 1px, transparent 1px 38px);
+      }
+
+      /* Lights that are on glow in their own colour, and flicker like a flame. */
+      ha-tile-icon[data-domain="light"][data-state="on"] {
+        filter: drop-shadow(0 0 6px color-mix(in srgb, var(--tile-color) 70%, transparent));
+      }
+
+      /* Wards: an armed alarm and a locked lock wear a shimmering ring. */
+      ha-tile-icon[data-domain="alarm_control_panel"][data-state^="armed"],
+      ha-tile-icon[data-domain="lock"][data-state="locked"] {
+        box-shadow: 0 0 0 2px color-mix(in srgb, var(--tile-color) 55%, transparent), 0 0 10px color-mix(in srgb, var(--tile-color) 45%, transparent);
+      }
+
+      /* Something left open: an amber ring, a ward that is down. */
+      ha-tile-icon[data-domain="lock"][data-state="unlocked"],
+      ha-tile-icon[data-domain="lock"][data-state="open"],
+      ha-tile-icon[data-domain="cover"][data-state="open"] {
+        box-shadow: 0 0 0 2px color-mix(in srgb, var(--warning-color) 60%, transparent);
+      }
+
+      /* The hearth: embers when heating, frost when cooling. */
+      ha-tile-icon[data-domain="climate"][data-state="heat"],
+      ha-tile-icon[data-domain="water_heater"]:not([data-state="off"]) {
+        filter: drop-shadow(0 0 6px color-mix(in srgb, var(--state-climate-heat-color) 70%, transparent));
+      }
+      ha-tile-icon[data-domain="climate"][data-state="cool"] {
+        filter: drop-shadow(0 0 6px color-mix(in srgb, var(--state-climate-cool-color) 70%, transparent));
+      }
+
+      /* Music playing: a soft halo. */
+      ha-tile-icon[data-domain="media_player"][data-state="playing"] {
+        filter: drop-shadow(0 0 5px color-mix(in srgb, var(--tile-color) 55%, transparent));
+      }
+
+      @media (prefers-reduced-motion: no-preference) {
+        ha-tile-icon[data-domain="light"][data-state="on"] { animation: gh-candle 4.2s ease-in-out infinite; }
+        ha-tile-icon[data-domain="climate"][data-state="heat"] { animation: gh-ember 3.4s ease-in-out infinite; }
+        ha-tile-icon[data-domain="alarm_control_panel"][data-state^="armed"],
+        ha-tile-icon[data-domain="lock"][data-state="locked"] { animation: gh-ward 5s ease-in-out infinite; }
+        @keyframes gh-candle {
+          0%, 100% { filter: drop-shadow(0 0 6px color-mix(in srgb, var(--tile-color) 70%, transparent)); }
+          40% { filter: drop-shadow(0 0 10px color-mix(in srgb, var(--tile-color) 85%, transparent)); }
+          70% { filter: drop-shadow(0 0 5px color-mix(in srgb, var(--tile-color) 60%, transparent)); }
+        }
+        @keyframes gh-ember {
+          0%, 100% { filter: drop-shadow(0 0 5px color-mix(in srgb, var(--state-climate-heat-color) 60%, transparent)); }
+          50% { filter: drop-shadow(0 0 10px color-mix(in srgb, var(--state-climate-heat-color) 85%, transparent)); }
+        }
+        @keyframes gh-ward {
+          0%, 100% { box-shadow: 0 0 0 2px color-mix(in srgb, var(--tile-color) 45%, transparent), 0 0 8px color-mix(in srgb, var(--tile-color) 30%, transparent); }
+          50% { box-shadow: 0 0 0 2px color-mix(in srgb, var(--tile-color) 75%, transparent), 0 0 16px color-mix(in srgb, var(--tile-color) 55%, transparent); }
+        }
+      }
+      /* Heading cards. A title is a ribbon banner in the house colour, notched at
+         both ends with gilt piping; a subtitle is small caps on a gilt rule. */
+      :host(hui-heading-card) .content.title {
+        flex: 0 1 auto;
+        padding: 3px 26px;
+        color: var(--gh-ribbon-text);
+        background:
+          linear-gradient(rgba(var(--gh-gilt), .8), rgba(var(--gh-gilt), .8)) top / 100% 1px no-repeat,
+          linear-gradient(rgba(var(--gh-gilt), .8), rgba(var(--gh-gilt), .8)) bottom / 100% 1px no-repeat,
+          linear-gradient(180deg, rgba(255, 255, 255, .06), transparent 50%, rgba(0, 0, 0, .14)),
+          var(--gh-ribbon);
+        clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 50%, 100% 100%, 0 100%, 12px 50%);
+        font-variant: small-caps;
+        letter-spacing: .08em;
+      }
+      :host(hui-heading-card) .content.title ha-icon { color: rgb(var(--gh-gilt)); }
+      :host(hui-heading-card) .content.subtitle {
+        font-variant: small-caps;
+        letter-spacing: .06em;
+        padding-bottom: 3px;
+        background: linear-gradient(90deg, rgba(var(--gh-gilt), .6), transparent) bottom / 100% 1px no-repeat;
+      }
+    "ha-tile-icon $": |
+      /* Inside the seal: a gilt rim, a little relief, light from above. */
+      .container {
+        box-shadow:
+          inset 0 0 0 1px rgba(var(--gh-gilt), .55),
+          inset 0 2px 3px rgba(255, 255, 255, .07),
+          inset 0 -3px 6px rgba(0, 0, 0, .3);
+      }
   uix-root: |
     /* The dashboard header: a candle-lit bar on a gilt rule, small-caps title. */
     .toolbar, .header {
@@ -118,6 +212,16 @@ Great Hall Lion:
       box-shadow: inset 3px 0 0 rgb(var(--gh-gilt)), inset 0 0 18px rgba(var(--gh-glow), .10);
     }
     .divider, .profile, .notifications-container { border-color: rgba(var(--gh-gilt), .3) !important; }
+    /* The house seal beside the title, while the sidebar is open. */
+    :host([expanded]) .title::before {
+      content: "";
+      display: inline-block;
+      width: 26px;
+      height: 26px;
+      margin-inline-end: 10px;
+      vertical-align: middle;
+      background: var(--gh-seal) center / contain no-repeat;
+    }
   uix-more-info: |
     /* Dialogs, more-info too: a gilt outline and a candle glow. */
     :host {
@@ -127,6 +231,15 @@ Great Hall Lion:
       --mdc-dialog-heading-ink-color: var(--ha-card-header-color);
       --dialog-box-shadow: 0 0 0 1px rgba(var(--gh-gilt), .4), 0 12px 48px rgba(0, 0, 0, .65), 0 0 60px rgba(var(--gh-glow), .10);
       --ha-dialog-box-shadow: var(--dialog-box-shadow);
+    }
+    /* More-info: the house seal pressed beside the name, set in small caps. */
+    .title {
+      padding-inline-start: 40px;
+      background: var(--gh-seal) left center / 32px 32px no-repeat;
+    }
+    .title .main {
+      font-variant: small-caps;
+      letter-spacing: .05em;
     }
   uix-dialog: |
     /* Dialogs, more-info too: a gilt outline and a candle glow. */
@@ -139,15 +252,50 @@ Great Hall Lion:
       --ha-dialog-box-shadow: var(--dialog-box-shadow);
     }
   uix-badge: |
-    /* Badges: a rounded plaque with gilt icons, no frame. */
+    /* Badges: a rounded plaque; its icon is a little wax seal in the colour of
+       the state, with a gilt glyph. */
     :host { --ha-badge-border-radius: 6px; border-radius: 6px; }
-    ha-badge, ha-heading-badge, .badge { --ha-badge-border-radius: 6px; border-radius: 6px !important; }
-    ha-state-icon, ha-icon { color: rgb(var(--gh-gilt)) !important; }
+    ha-badge, .badge { --ha-badge-border-radius: 6px; border-radius: 6px !important; }
+    ha-badge > [slot="icon"]:not(img) {
+      box-sizing: content-box;
+      padding: 5px;
+      margin-inline-start: -8px;
+      border-radius: 47% 53% 50% 50% / 53% 47% 52% 48%;
+      background: color-mix(in srgb, var(--badge-color, rgb(var(--gh-gilt))) 26%, var(--card-background-color));
+      box-shadow: inset 0 0 0 1px rgba(var(--gh-gilt), .5), inset 0 -2px 4px rgba(0, 0, 0, .25);
+      color: rgb(var(--gh-gilt)) !important;
+    }
   uix-heading-badge: |
-    /* Badges: a rounded plaque with gilt icons, no frame. */
-    :host { --ha-badge-border-radius: 6px; border-radius: 6px; }
-    ha-badge, ha-heading-badge, .badge { --ha-badge-border-radius: 6px; border-radius: 6px !important; }
-    ha-state-icon, ha-icon { color: rgb(var(--gh-gilt)) !important; }
+    /* Heading badges: the icon a tiny wax seal in the colour of the state. */
+    ha-heading-badge > [slot="icon"]:not(img) {
+      box-sizing: content-box;
+      padding: 3px;
+      border-radius: 47% 53% 50% 50% / 53% 47% 52% 48%;
+      background: color-mix(in srgb, var(--icon-color, rgb(var(--gh-gilt))) 24%, transparent);
+      box-shadow: inset 0 0 0 1px rgba(var(--gh-gilt), .45);
+    }
+  uix-toast: |
+    /* Notifications arrive as a letter: parchment, ink, a gilt edge, and a band
+       of the house's sealing wax down the side. The toast takes its colours from
+       these, so setting them on it is enough. */
+    ha-toast {
+      --ha-color-neutral-10: var(--gh-letter);
+      --ha-color-on-neutral-loud: var(--gh-letter-ink);
+      --ha-color-neutral-70: var(--gh-letter-ink-secondary);
+      --ha-border-radius-sm: 4px;
+      --wa-shadow-l: inset 5px 0 0 var(--gh-wax), 0 0 0 1px rgba(var(--gh-gilt), .6), 0 10px 30px rgba(0, 0, 0, .45);
+      font-family: var(--ha-font-family-body);
+    }
+  uix-grid-section: |
+    /* Sections: each is an alcove in the hall wall, arched at the top: deeper
+       than the stone around it by night, lit by the windows by day. Not while
+       editing the dashboard. */
+    .container:not(.edit-mode) {
+      padding: 26px 12px 12px;
+      border-radius: 50% 50% 6px 6px / 36px 36px 6px 6px;
+      background: linear-gradient(180deg, rgba(var(--gh-ink), .03), transparent 40%), rgba(var(--gh-alcove), var(--gh-alcove-alpha));
+      box-shadow: inset 0 0 0 1px rgba(var(--gh-gilt), .18), inset 0 10px 22px rgba(var(--gh-alcove-shade), var(--gh-alcove-shade-alpha));
+    }
   modes:
     dark:
       # The hall: page, cards and text.
@@ -210,10 +358,10 @@ Great Hall Lion:
       ha-color-neutral-80: "#e4ddd5"
       ha-color-neutral-90: "#f5eee7"
       ha-color-neutral-95: "#fcf6ef"
-      ha-color-fill-neutral-loud-resting: "#c6bcb0"
-      ha-color-fill-neutral-loud-hover: "#d6ccc0"
-      ha-color-fill-neutral-loud-active: "#c6bcb0"
-      ha-color-on-neutral-loud: "#14110f"
+      ha-color-fill-neutral-loud-resting: "#6b6157"
+      ha-color-fill-neutral-loud-hover: "#5d5349"
+      ha-color-fill-neutral-loud-active: "#6b6157"
+      ha-color-on-neutral-loud: "#efe3c8"
       ha-color-fill-neutral-quiet-resting: "#17130f"
       ha-color-fill-neutral-quiet-hover: "#2d2822"
       ha-color-fill-neutral-quiet-active: "#17130f"
@@ -397,6 +545,20 @@ Great Hall Lion:
       gh-gilt: "211,166,37"
       gh-glow: "255,170,70"
       gh-ink: "255,255,255"
+      # For the uix styles: the ribbon of a heading, the alcove of a section
+      # and the shade at the top of its arch (r,g,b and how much), the letter a notification arrives on, the
+      # house's sealing wax, and its seal.
+      gh-ribbon: "#710a00"
+      gh-ribbon-text: "#efe3c8"
+      gh-alcove: "0,0,0"
+      gh-alcove-alpha: "0.28"
+      gh-alcove-shade: "0,0,0"
+      gh-alcove-shade-alpha: "0.28"
+      gh-letter: "#f4ead0"
+      gh-letter-ink: "#2b2118"
+      gh-letter-ink-secondary: "#5e4d38"
+      gh-wax: "#ed4d36"
+      gh-seal: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-40 -40 80 80'%3E%3Cpath d='M0-37C9-37 13-31 21-30S35-22 34-13 38 2 35 9 33 24 24 30 11 37 1 36-11 38-20 32-33 26-35 16-39 4-35-6-37-20-27-27-17-36-9-36 0-37Z' fill='%23ed4d36'/%3E%3Ccircle r='25' fill='none' stroke='%23ad1a06' stroke-width='3'/%3E%3Ccircle r='22' fill='none' stroke='%23d3a625' stroke-opacity='.55' stroke-width='1'/%3E%3Cg transform='scale(.62)' fill='%23d3a625' color='%23d3a625'%3E%3Ccircle r='9'/%3E%3Cpath d='M0-26 3-12-3-12ZM0 26 3 12-3 12ZM-26 0-12 3-12-3ZM26 0 12 3 12-3ZM-18-18-6-10-10-6ZM18 18 6 10 10 6ZM18-18 10-6 6-10ZM-18 18-10 6-6 10Z'/%3E%3C/g%3E%3C/svg%3E\")"
       # The hall at night behind the dashboard: lancet windows under a
       # ribbed vault, house banners, floating candles over the long tables.
       lovelace-background: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 1000' preserveAspectRatio='xMidYMax slice'%3E%3Cdefs%3E%3ClinearGradient id='v' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%230b0908'/%3E%3Cstop offset='1' stop-color='%2317130f'/%3E%3C/linearGradient%3E%3ClinearGradient id='w' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%231c2633'/%3E%3Cstop offset='1' stop-color='%23121418'/%3E%3C/linearGradient%3E%3CradialGradient id='g'%3E%3Cstop offset='0' stop-color='%23ffaa46' stop-opacity='.08'/%3E%3Cstop offset='1' stop-color='%23ffaa46' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='d' cx='.5' cy='.35' r='.75'%3E%3Cstop offset='.55' stop-color='%2314110f' stop-opacity='0'/%3E%3Cstop offset='1' stop-color='%2314110f' stop-opacity='.85'/%3E%3C/radialGradient%3E%3Csymbol id='win' overflow='visible'%3E%3Cpath d='M-55 440V120Q-55 40 0 0Q55 40 55 120V440Z' fill='url(%23w)' stroke='%232c2620' stroke-width='6'/%3E%3Cpath d='M0 30V440M-55 250H55' stroke='%232c2620' stroke-width='4' fill='none'/%3E%3Ccircle cy='95' r='20' fill='none' stroke='%232c2620' stroke-width='4'/%3E%3C/symbol%3E%3Csymbol id='ban' overflow='visible'%3E%3Cpath d='M-30 0H30V190L0 165-30 190Z' fill='%236a0900' stroke='%233f2f02' stroke-width='3'/%3E%3Cpath d='M-30 0H30V18H-30Z' fill='%23520601'/%3E%3Cg transform='translate(0 85) scale(.75)' fill='%233f2f02' color='%233f2f02'%3E%3Ccircle r='9'/%3E%3Cpath d='M0-26 3-12-3-12ZM0 26 3 12-3 12ZM-26 0-12 3-12-3ZM26 0 12 3 12-3ZM-18-18-6-10-10-6ZM18 18 6 10 10 6ZM18-18 10-6 6-10ZM-18 18-10 6-6 10Z'/%3E%3C/g%3E%3C/symbol%3E%3Csymbol id='c' overflow='visible'%3E%3Ccircle r='26' fill='url(%23g)'/%3E%3Crect x='-3' y='2' width='6' height='24' rx='1' fill='%23393125'/%3E%3Cellipse class='spark' cy='-3' rx='2.5' ry='5' fill='%23ffcf7a'/%3E%3C/symbol%3E%3C/defs%3E%3Crect width='1600' height='1000' fill='url(%23v)'/%3E%3Cpath d='M0 0Q400 210 800 120Q1200 210 1600 0M200 0Q500 160 800 120M1400 0Q1100 160 800 120' fill='none' stroke='%232a231c' stroke-width='5'/%3E%3Cpath d='M0 300H1600M0 380H1600M0 460H1600M0 540H1600M0 620H1600M0 700H1600' stroke='%231f1914' stroke-width='2'/%3E%3Cuse href='%23win' x='400' y='200'/%3E%3Cuse href='%23win' x='600' y='180'/%3E%3Cuse href='%23win' x='800' y='170'/%3E%3Cuse href='%23win' x='1000' y='180'/%3E%3Cuse href='%23win' x='1200' y='200'/%3E%3Cuse href='%23ban' x='500' y='190'/%3E%3Cuse href='%23ban' x='700' y='175'/%3E%3Cuse href='%23ban' x='900' y='175'/%3E%3Cuse href='%23ban' x='1100' y='190'/%3E%3Cuse href='%23ban' x='150' y='240'/%3E%3Cuse href='%23ban' x='1450' y='240'/%3E%3Cpath d='M0 720H1600V1000H0Z' fill='%23100d0b'/%3E%3Cpath d='M120 1000 690 735H730L420 1000ZM1480 1000 910 735H870L1180 1000Z' fill='%23241b14'/%3E%3Cpath d='M120 1000 690 735H730L420 1000M1480 1000 910 735H870L1180 1000' fill='none' stroke='%2333271c' stroke-width='3'/%3E%3Cpath d='M600 728H1000V742H600Z' fill='%2333271c'/%3E%3Cuse href='%23c' x='877' y='365'/%3E%3Cuse href='%23c' x='489' y='198'/%3E%3Cuse href='%23c' x='1460' y='309'/%3E%3Cuse href='%23c' x='461' y='432'/%3E%3Cuse href='%23c' x='838' y='73'/%3E%3Cuse href='%23c' x='1177' y='358'/%3E%3Cuse href='%23c' x='206' y='461'/%3E%3Cuse href='%23c' x='149' y='184'/%3E%3Cuse href='%23c' x='344' y='386'/%3E%3Cuse href='%23c' x='761' y='491'/%3E%3Cuse href='%23c' x='1231' y='150'/%3E%3Cuse href='%23c' x='346' y='468'/%3E%3Cuse href='%23c' x='196' y='375'/%3E%3Cuse href='%23c' x='938' y='211'/%3E%3Cuse href='%23c' x='93' y='497'/%3E%3Cuse href='%23c' x='1382' y='318'/%3E%3Cuse href='%23c' x='474' y='267'/%3E%3Cuse href='%23c' x='1406' y='176'/%3E%3Cuse href='%23c' x='676' y='478'/%3E%3Cuse href='%23c' x='798' y='333'/%3E%3Cuse href='%23c' x='67' y='108'/%3E%3Cuse href='%23c' x='188' y='301'/%3E%3Cuse href='%23c' x='565' y='212'/%3E%3Cuse href='%23c' x='98' y='293'/%3E%3Cuse href='%23c' x='285' y='277'/%3E%3Cuse href='%23c' x='1114' y='480'/%3E%3Crect width='1600' height='1000' fill='url(%23d)'/%3E%3C/svg%3E\") center bottom / cover no-repeat fixed, #14110f"
@@ -648,6 +810,20 @@ Great Hall Lion:
       gh-gilt: "138,106,16"
       gh-glow: "217,142,4"
       gh-ink: "90,60,20"
+      # For the uix styles: the ribbon of a heading, the alcove of a section
+      # and the shade at the top of its arch (r,g,b and how much), the letter a notification arrives on, the
+      # house's sealing wax, and its seal.
+      gh-ribbon: "#feeae6"
+      gh-ribbon-text: "#2b2118"
+      gh-alcove: "255,251,240"
+      gh-alcove-alpha: "0.4"
+      gh-alcove-shade: "90,60,20"
+      gh-alcove-shade-alpha: "0.1"
+      gh-letter: "#f4ead0"
+      gh-letter-ink: "#2b2118"
+      gh-letter-ink-secondary: "#5e4d38"
+      gh-wax: "#ed4d36"
+      gh-seal: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-40 -40 80 80'%3E%3Cpath d='M0-37C9-37 13-31 21-30S35-22 34-13 38 2 35 9 33 24 24 30 11 37 1 36-11 38-20 32-33 26-35 16-39 4-35-6-37-20-27-27-17-36-9-36 0-37Z' fill='%23ed4d36'/%3E%3Ccircle r='25' fill='none' stroke='%23ad1a06' stroke-width='3'/%3E%3Ccircle r='22' fill='none' stroke='%23d3a625' stroke-opacity='.55' stroke-width='1'/%3E%3Cg transform='scale(.62)' fill='%23d3a625' color='%23d3a625'%3E%3Ccircle r='9'/%3E%3Cpath d='M0-26 3-12-3-12ZM0 26 3 12-3 12ZM-26 0-12 3-12-3ZM26 0 12 3 12-3ZM-18-18-6-10-10-6ZM18 18 6 10 10 6ZM18-18 10-6 6-10ZM-18 18-10 6-6 10Z'/%3E%3C/g%3E%3C/svg%3E\")"
       # The hall by day: the same hall in sunlight and parchment.
       lovelace-background: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 1000' preserveAspectRatio='xMidYMax slice'%3E%3Cdefs%3E%3ClinearGradient id='v' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23f5eedb'/%3E%3Cstop offset='1' stop-color='%23ebdfc2'/%3E%3C/linearGradient%3E%3ClinearGradient id='w' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23fffaf0'/%3E%3Cstop offset='1' stop-color='%23f6eedb'/%3E%3C/linearGradient%3E%3ClinearGradient id='s' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23fffdf6' stop-opacity='.55'/%3E%3Cstop offset='1' stop-color='%23fffdf6' stop-opacity='0'/%3E%3C/linearGradient%3E%3CradialGradient id='d' cx='.5' cy='.35' r='.75'%3E%3Cstop offset='.55' stop-color='%23e9dcbc' stop-opacity='0'/%3E%3Cstop offset='1' stop-color='%23e9dcbc' stop-opacity='.7'/%3E%3C/radialGradient%3E%3Csymbol id='win' overflow='visible'%3E%3Cpath d='M-55 440V120Q-55 40 0 0Q55 40 55 120V440Z' fill='url(%23w)' stroke='%23d4c5a2' stroke-width='6'/%3E%3Cpath d='M0 30V440M-55 250H55' stroke='%23d4c5a2' stroke-width='4' fill='none'/%3E%3Ccircle cy='95' r='20' fill='none' stroke='%23d4c5a2' stroke-width='4'/%3E%3C/symbol%3E%3Csymbol id='ban' overflow='visible'%3E%3Cpath d='M-30 0H30V190L0 165-30 190Z' fill='%23feeae6' stroke='%23d7c593' stroke-width='3'/%3E%3Cpath d='M-30 0H30V18H-30Z' fill='%23fed3ca'/%3E%3Cg transform='translate(0 85) scale(.75)' fill='%23d7c593' color='%23d7c593'%3E%3Ccircle r='9'/%3E%3Cpath d='M0-26 3-12-3-12ZM0 26 3 12-3 12ZM-26 0-12 3-12-3ZM26 0 12 3 12-3ZM-18-18-6-10-10-6ZM18 18 6 10 10 6ZM18-18 10-6 6-10ZM-18 18-10 6-6 10Z'/%3E%3C/g%3E%3C/symbol%3E%3Csymbol id='c' overflow='visible'%3E%3Crect x='-3' y='2' width='6' height='24' rx='1' fill='%23f6efdf'/%3E%3Cpath d='M0 2V-4' stroke='%23d5c5a2' stroke-width='1.5'/%3E%3C/symbol%3E%3C/defs%3E%3Crect width='1600' height='1000' fill='url(%23v)'/%3E%3Cpath d='M0 0Q400 210 800 120Q1200 210 1600 0M200 0Q500 160 800 120M1400 0Q1100 160 800 120' fill='none' stroke='%23d9cba8' stroke-width='5'/%3E%3Cpath d='M0 300H1600M0 380H1600M0 460H1600M0 540H1600M0 620H1600M0 700H1600' stroke='%23e0d3b3' stroke-width='2'/%3E%3Cpath d='M345 640 455 640 620 1000 120 1000ZM745 610 855 610 980 1000 620 1000ZM1145 640 1255 640 1480 1000 980 1000Z' fill='url(%23s)'/%3E%3Cuse href='%23win' x='400' y='200'/%3E%3Cuse href='%23win' x='600' y='180'/%3E%3Cuse href='%23win' x='800' y='170'/%3E%3Cuse href='%23win' x='1000' y='180'/%3E%3Cuse href='%23win' x='1200' y='200'/%3E%3Cuse href='%23ban' x='500' y='190'/%3E%3Cuse href='%23ban' x='700' y='175'/%3E%3Cuse href='%23ban' x='900' y='175'/%3E%3Cuse href='%23ban' x='1100' y='190'/%3E%3Cuse href='%23ban' x='150' y='240'/%3E%3Cuse href='%23ban' x='1450' y='240'/%3E%3Cpath d='M0 720H1600V1000H0Z' fill='%23e4d6b6'/%3E%3Cpath d='M120 1000 690 735H730L420 1000ZM1480 1000 910 735H870L1180 1000Z' fill='%23dccaa6'/%3E%3Cpath d='M120 1000 690 735H730L420 1000M1480 1000 910 735H870L1180 1000' fill='none' stroke='%23d8c59f' stroke-width='3'/%3E%3Cpath d='M600 728H1000V742H600Z' fill='%23d8c59f'/%3E%3Cuse href='%23c' x='877' y='365'/%3E%3Cuse href='%23c' x='489' y='198'/%3E%3Cuse href='%23c' x='1460' y='309'/%3E%3Cuse href='%23c' x='461' y='432'/%3E%3Cuse href='%23c' x='838' y='73'/%3E%3Cuse href='%23c' x='1177' y='358'/%3E%3Cuse href='%23c' x='206' y='461'/%3E%3Cuse href='%23c' x='149' y='184'/%3E%3Cuse href='%23c' x='344' y='386'/%3E%3Cuse href='%23c' x='761' y='491'/%3E%3Cuse href='%23c' x='1231' y='150'/%3E%3Cuse href='%23c' x='346' y='468'/%3E%3Cuse href='%23c' x='196' y='375'/%3E%3Cuse href='%23c' x='938' y='211'/%3E%3Cuse href='%23c' x='93' y='497'/%3E%3Cuse href='%23c' x='1382' y='318'/%3E%3Cuse href='%23c' x='474' y='267'/%3E%3Cuse href='%23c' x='1406' y='176'/%3E%3Cuse href='%23c' x='676' y='478'/%3E%3Cuse href='%23c' x='798' y='333'/%3E%3Cuse href='%23c' x='67' y='108'/%3E%3Cuse href='%23c' x='188' y='301'/%3E%3Cuse href='%23c' x='565' y='212'/%3E%3Cuse href='%23c' x='98' y='293'/%3E%3Cuse href='%23c' x='285' y='277'/%3E%3Cuse href='%23c' x='1114' y='480'/%3E%3Crect width='1600' height='1000' fill='url(%23d)'/%3E%3C/svg%3E\") center bottom / cover no-repeat fixed, #e9dcbc"
 
@@ -658,67 +834,161 @@ Great Hall Lion:
 # candle glow. Success turns teal so it stays apart from the emerald.
 Great Hall Serpent:
   uix-theme: Great Hall Serpent
-  uix-card: |
-    /* Cards: a gilt frame with corner brackets, a faint candle glow and stone courses. */
-    ha-card {
-      position: relative;
-      background-image:
-        radial-gradient(ellipse at 0% 0%, rgba(var(--gh-glow), .09), transparent 55%),
-        repeating-linear-gradient(0deg, rgba(var(--gh-ink), .025) 0 1px, transparent 1px 38px);
-      transition: box-shadow .25s ease, border-color .25s ease;
-    }
-    ha-card:hover {
-      border-color: rgba(var(--gh-gilt), .7);
-      box-shadow: 0 0 0 1px rgba(var(--gh-gilt), .15), 0 6px 26px rgba(var(--gh-glow), .16), var(--ha-card-box-shadow);
-    }
-    ha-card::after {
-      content: "";
-      position: absolute;
-      inset: 4px;
-      pointer-events: none;
-      z-index: 1;
-      opacity: .8;
-      --gh-bracket: linear-gradient(rgb(var(--gh-gilt)), rgb(var(--gh-gilt)));
-      background:
-        var(--gh-bracket) top left / 12px 2px no-repeat,
-        var(--gh-bracket) top left / 2px 12px no-repeat,
-        var(--gh-bracket) top right / 12px 2px no-repeat,
-        var(--gh-bracket) top right / 2px 12px no-repeat,
-        var(--gh-bracket) bottom left / 12px 2px no-repeat,
-        var(--gh-bracket) bottom left / 2px 12px no-repeat,
-        var(--gh-bracket) bottom right / 12px 2px no-repeat,
-        var(--gh-bracket) bottom right / 2px 12px no-repeat;
-    }
-    /* Card titles: small caps, a gilt rule, and a candle flicker. */
-    .card-header {
-      font-variant: small-caps;
-      letter-spacing: .09em;
-      color: var(--ha-card-header-color);
-      padding-bottom: 12px;
-      background: linear-gradient(90deg, rgba(var(--gh-gilt), .7), transparent 85%) 16px calc(100% - 4px) / calc(100% - 32px) 1px no-repeat;
-    }
-    @media (prefers-reduced-motion: no-preference) {
-      .card-header { animation: gh-flicker 5s ease-in-out infinite; }
-      @keyframes gh-flicker {
-        0%, 100% { text-shadow: 0 0 6px rgba(var(--gh-glow), .35); }
-        45% { text-shadow: 0 0 10px rgba(var(--gh-glow), .6); }
-        70% { text-shadow: 0 0 5px rgba(var(--gh-glow), .3); }
+  uix-card-yaml: |
+    ".": |
+      /* Cards: a thin gilt edge, a faint candle glow and stone courses. */
+      ha-card {
+        position: relative;
+        background-image:
+          radial-gradient(ellipse at 0% 0%, rgba(var(--gh-glow), .09), transparent 55%),
+          repeating-linear-gradient(0deg, rgba(var(--gh-ink), .025) 0 1px, transparent 1px 38px);
+        transition: box-shadow .25s ease, border-color .25s ease;
       }
-    }
-    /* No frame on heading rows ("Favorites", "Main Floor"), nor on a card
-       given the class gh-plain (uix: {class: gh-plain}). */
-    :host(hui-heading-card) ha-card,
-    ha-card[class*="heading"],
-    ha-card.gh-plain,
-    :host(.gh-plain) ha-card {
-      border: none !important;
-      box-shadow: none !important;
-      background: none !important;
-    }
-    :host(hui-heading-card) ha-card::after,
-    ha-card[class*="heading"]::after,
-    ha-card.gh-plain::after,
-    :host(.gh-plain) ha-card::after { display: none !important; }
+      ha-card:hover {
+        border-color: rgba(var(--gh-gilt), .7);
+        box-shadow: 0 0 0 1px rgba(var(--gh-gilt), .15), 0 6px 26px rgba(var(--gh-glow), .16), var(--ha-card-box-shadow);
+      }
+      /* Card titles: small caps, a gilt rule, and a candle flicker. */
+      .card-header {
+        font-variant: small-caps;
+        letter-spacing: .09em;
+        color: var(--ha-card-header-color);
+        padding-bottom: 12px;
+        background: linear-gradient(90deg, rgba(var(--gh-gilt), .7), transparent 85%) 16px calc(100% - 4px) / calc(100% - 32px) 1px no-repeat;
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        .card-header { animation: gh-flicker 5s ease-in-out infinite; }
+        @keyframes gh-flicker {
+          0%, 100% { text-shadow: 0 0 6px rgba(var(--gh-glow), .35); }
+          45% { text-shadow: 0 0 10px rgba(var(--gh-glow), .6); }
+          70% { text-shadow: 0 0 5px rgba(var(--gh-glow), .3); }
+        }
+      }
+      /* No frame on heading rows ("Favorites", "Main Floor"), nor on a card
+         given the class gh-plain (uix: {class: gh-plain}). */
+      :host(hui-heading-card) ha-card,
+      ha-card[class*="heading"],
+      ha-card.gh-plain,
+      :host(.gh-plain) ha-card {
+        border: none !important;
+        box-shadow: none !important;
+        background: none !important;
+      }
+      /* Tile cards. The tile marks itself .active when on, and its icon carries
+         data-domain and data-state, so each kind of tile gets its own magic. */
+
+      /* The name in small caps; the state beneath it in italic, like a note in ink. */
+      ha-tile-info {
+        font-variant: small-caps;
+        letter-spacing: .04em;
+        --ha-tile-info-secondary-color: var(--secondary-text-color);
+      }
+      ha-tile-info [slot="secondary"] {
+        font-variant: normal;
+        letter-spacing: normal;
+        font-style: italic;
+      }
+
+      /* The icon is a wax seal: hand-poured, a touch uneven. */
+      ha-tile-icon {
+        --tile-icon-border-radius: 47% 53% 50% 50% / 53% 47% 52% 48%;
+        --tile-icon-opacity: .22;
+        --tile-icon-hover-opacity: .38;
+        border-radius: 47% 53% 50% 50% / 53% 47% 52% 48%;
+        transition: filter .4s ease, box-shadow .4s ease, transform 180ms ease-in-out;
+      }
+      ha-tile-icon.image { border-radius: var(--ha-picture-border-radius, 6px); }
+      ha-card.active ha-tile-icon { --tile-icon-opacity: .3; }
+
+      /* A lit tile: the colour of what is on spreads from the seal like candlelight. */
+      ha-card.active {
+        background-image:
+          radial-gradient(circle at 34px 50%, color-mix(in srgb, var(--tile-color) 14%, transparent), transparent 70%),
+          radial-gradient(ellipse at 0% 0%, rgba(var(--gh-glow), .09), transparent 55%),
+          repeating-linear-gradient(0deg, rgba(var(--gh-ink), .025) 0 1px, transparent 1px 38px);
+      }
+
+      /* Lights that are on glow in their own colour, and flicker like a flame. */
+      ha-tile-icon[data-domain="light"][data-state="on"] {
+        filter: drop-shadow(0 0 6px color-mix(in srgb, var(--tile-color) 70%, transparent));
+      }
+
+      /* Wards: an armed alarm and a locked lock wear a shimmering ring. */
+      ha-tile-icon[data-domain="alarm_control_panel"][data-state^="armed"],
+      ha-tile-icon[data-domain="lock"][data-state="locked"] {
+        box-shadow: 0 0 0 2px color-mix(in srgb, var(--tile-color) 55%, transparent), 0 0 10px color-mix(in srgb, var(--tile-color) 45%, transparent);
+      }
+
+      /* Something left open: an amber ring, a ward that is down. */
+      ha-tile-icon[data-domain="lock"][data-state="unlocked"],
+      ha-tile-icon[data-domain="lock"][data-state="open"],
+      ha-tile-icon[data-domain="cover"][data-state="open"] {
+        box-shadow: 0 0 0 2px color-mix(in srgb, var(--warning-color) 60%, transparent);
+      }
+
+      /* The hearth: embers when heating, frost when cooling. */
+      ha-tile-icon[data-domain="climate"][data-state="heat"],
+      ha-tile-icon[data-domain="water_heater"]:not([data-state="off"]) {
+        filter: drop-shadow(0 0 6px color-mix(in srgb, var(--state-climate-heat-color) 70%, transparent));
+      }
+      ha-tile-icon[data-domain="climate"][data-state="cool"] {
+        filter: drop-shadow(0 0 6px color-mix(in srgb, var(--state-climate-cool-color) 70%, transparent));
+      }
+
+      /* Music playing: a soft halo. */
+      ha-tile-icon[data-domain="media_player"][data-state="playing"] {
+        filter: drop-shadow(0 0 5px color-mix(in srgb, var(--tile-color) 55%, transparent));
+      }
+
+      @media (prefers-reduced-motion: no-preference) {
+        ha-tile-icon[data-domain="light"][data-state="on"] { animation: gh-candle 4.2s ease-in-out infinite; }
+        ha-tile-icon[data-domain="climate"][data-state="heat"] { animation: gh-ember 3.4s ease-in-out infinite; }
+        ha-tile-icon[data-domain="alarm_control_panel"][data-state^="armed"],
+        ha-tile-icon[data-domain="lock"][data-state="locked"] { animation: gh-ward 5s ease-in-out infinite; }
+        @keyframes gh-candle {
+          0%, 100% { filter: drop-shadow(0 0 6px color-mix(in srgb, var(--tile-color) 70%, transparent)); }
+          40% { filter: drop-shadow(0 0 10px color-mix(in srgb, var(--tile-color) 85%, transparent)); }
+          70% { filter: drop-shadow(0 0 5px color-mix(in srgb, var(--tile-color) 60%, transparent)); }
+        }
+        @keyframes gh-ember {
+          0%, 100% { filter: drop-shadow(0 0 5px color-mix(in srgb, var(--state-climate-heat-color) 60%, transparent)); }
+          50% { filter: drop-shadow(0 0 10px color-mix(in srgb, var(--state-climate-heat-color) 85%, transparent)); }
+        }
+        @keyframes gh-ward {
+          0%, 100% { box-shadow: 0 0 0 2px color-mix(in srgb, var(--tile-color) 45%, transparent), 0 0 8px color-mix(in srgb, var(--tile-color) 30%, transparent); }
+          50% { box-shadow: 0 0 0 2px color-mix(in srgb, var(--tile-color) 75%, transparent), 0 0 16px color-mix(in srgb, var(--tile-color) 55%, transparent); }
+        }
+      }
+      /* Heading cards. A title is a ribbon banner in the house colour, notched at
+         both ends with gilt piping; a subtitle is small caps on a gilt rule. */
+      :host(hui-heading-card) .content.title {
+        flex: 0 1 auto;
+        padding: 3px 26px;
+        color: var(--gh-ribbon-text);
+        background:
+          linear-gradient(rgba(var(--gh-gilt), .8), rgba(var(--gh-gilt), .8)) top / 100% 1px no-repeat,
+          linear-gradient(rgba(var(--gh-gilt), .8), rgba(var(--gh-gilt), .8)) bottom / 100% 1px no-repeat,
+          linear-gradient(180deg, rgba(255, 255, 255, .06), transparent 50%, rgba(0, 0, 0, .14)),
+          var(--gh-ribbon);
+        clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 50%, 100% 100%, 0 100%, 12px 50%);
+        font-variant: small-caps;
+        letter-spacing: .08em;
+      }
+      :host(hui-heading-card) .content.title ha-icon { color: rgb(var(--gh-gilt)); }
+      :host(hui-heading-card) .content.subtitle {
+        font-variant: small-caps;
+        letter-spacing: .06em;
+        padding-bottom: 3px;
+        background: linear-gradient(90deg, rgba(var(--gh-gilt), .6), transparent) bottom / 100% 1px no-repeat;
+      }
+    "ha-tile-icon $": |
+      /* Inside the seal: a gilt rim, a little relief, light from above. */
+      .container {
+        box-shadow:
+          inset 0 0 0 1px rgba(var(--gh-gilt), .55),
+          inset 0 2px 3px rgba(255, 255, 255, .07),
+          inset 0 -3px 6px rgba(0, 0, 0, .3);
+      }
   uix-root: |
     /* The dashboard header: a candle-lit bar on a gilt rule, small-caps title. */
     .toolbar, .header {
@@ -755,6 +1025,16 @@ Great Hall Serpent:
       box-shadow: inset 3px 0 0 rgb(var(--gh-gilt)), inset 0 0 18px rgba(var(--gh-glow), .10);
     }
     .divider, .profile, .notifications-container { border-color: rgba(var(--gh-gilt), .3) !important; }
+    /* The house seal beside the title, while the sidebar is open. */
+    :host([expanded]) .title::before {
+      content: "";
+      display: inline-block;
+      width: 26px;
+      height: 26px;
+      margin-inline-end: 10px;
+      vertical-align: middle;
+      background: var(--gh-seal) center / contain no-repeat;
+    }
   uix-more-info: |
     /* Dialogs, more-info too: a gilt outline and a candle glow. */
     :host {
@@ -764,6 +1044,15 @@ Great Hall Serpent:
       --mdc-dialog-heading-ink-color: var(--ha-card-header-color);
       --dialog-box-shadow: 0 0 0 1px rgba(var(--gh-gilt), .4), 0 12px 48px rgba(0, 0, 0, .65), 0 0 60px rgba(var(--gh-glow), .10);
       --ha-dialog-box-shadow: var(--dialog-box-shadow);
+    }
+    /* More-info: the house seal pressed beside the name, set in small caps. */
+    .title {
+      padding-inline-start: 40px;
+      background: var(--gh-seal) left center / 32px 32px no-repeat;
+    }
+    .title .main {
+      font-variant: small-caps;
+      letter-spacing: .05em;
     }
   uix-dialog: |
     /* Dialogs, more-info too: a gilt outline and a candle glow. */
@@ -776,15 +1065,50 @@ Great Hall Serpent:
       --ha-dialog-box-shadow: var(--dialog-box-shadow);
     }
   uix-badge: |
-    /* Badges: a rounded plaque with gilt icons, no frame. */
+    /* Badges: a rounded plaque; its icon is a little wax seal in the colour of
+       the state, with a gilt glyph. */
     :host { --ha-badge-border-radius: 6px; border-radius: 6px; }
-    ha-badge, ha-heading-badge, .badge { --ha-badge-border-radius: 6px; border-radius: 6px !important; }
-    ha-state-icon, ha-icon { color: rgb(var(--gh-gilt)) !important; }
+    ha-badge, .badge { --ha-badge-border-radius: 6px; border-radius: 6px !important; }
+    ha-badge > [slot="icon"]:not(img) {
+      box-sizing: content-box;
+      padding: 5px;
+      margin-inline-start: -8px;
+      border-radius: 47% 53% 50% 50% / 53% 47% 52% 48%;
+      background: color-mix(in srgb, var(--badge-color, rgb(var(--gh-gilt))) 26%, var(--card-background-color));
+      box-shadow: inset 0 0 0 1px rgba(var(--gh-gilt), .5), inset 0 -2px 4px rgba(0, 0, 0, .25);
+      color: rgb(var(--gh-gilt)) !important;
+    }
   uix-heading-badge: |
-    /* Badges: a rounded plaque with gilt icons, no frame. */
-    :host { --ha-badge-border-radius: 6px; border-radius: 6px; }
-    ha-badge, ha-heading-badge, .badge { --ha-badge-border-radius: 6px; border-radius: 6px !important; }
-    ha-state-icon, ha-icon { color: rgb(var(--gh-gilt)) !important; }
+    /* Heading badges: the icon a tiny wax seal in the colour of the state. */
+    ha-heading-badge > [slot="icon"]:not(img) {
+      box-sizing: content-box;
+      padding: 3px;
+      border-radius: 47% 53% 50% 50% / 53% 47% 52% 48%;
+      background: color-mix(in srgb, var(--icon-color, rgb(var(--gh-gilt))) 24%, transparent);
+      box-shadow: inset 0 0 0 1px rgba(var(--gh-gilt), .45);
+    }
+  uix-toast: |
+    /* Notifications arrive as a letter: parchment, ink, a gilt edge, and a band
+       of the house's sealing wax down the side. The toast takes its colours from
+       these, so setting them on it is enough. */
+    ha-toast {
+      --ha-color-neutral-10: var(--gh-letter);
+      --ha-color-on-neutral-loud: var(--gh-letter-ink);
+      --ha-color-neutral-70: var(--gh-letter-ink-secondary);
+      --ha-border-radius-sm: 4px;
+      --wa-shadow-l: inset 5px 0 0 var(--gh-wax), 0 0 0 1px rgba(var(--gh-gilt), .6), 0 10px 30px rgba(0, 0, 0, .45);
+      font-family: var(--ha-font-family-body);
+    }
+  uix-grid-section: |
+    /* Sections: each is an alcove in the hall wall, arched at the top: deeper
+       than the stone around it by night, lit by the windows by day. Not while
+       editing the dashboard. */
+    .container:not(.edit-mode) {
+      padding: 26px 12px 12px;
+      border-radius: 50% 50% 6px 6px / 36px 36px 6px 6px;
+      background: linear-gradient(180deg, rgba(var(--gh-ink), .03), transparent 40%), rgba(var(--gh-alcove), var(--gh-alcove-alpha));
+      box-shadow: inset 0 0 0 1px rgba(var(--gh-gilt), .18), inset 0 10px 22px rgba(var(--gh-alcove-shade), var(--gh-alcove-shade-alpha));
+    }
   modes:
     dark:
       # The hall: page, cards and text.
@@ -847,10 +1171,10 @@ Great Hall Serpent:
       ha-color-neutral-80: "#e4ddd5"
       ha-color-neutral-90: "#f5eee7"
       ha-color-neutral-95: "#fcf6ef"
-      ha-color-fill-neutral-loud-resting: "#c6bcb0"
-      ha-color-fill-neutral-loud-hover: "#d6ccc0"
-      ha-color-fill-neutral-loud-active: "#c6bcb0"
-      ha-color-on-neutral-loud: "#14110f"
+      ha-color-fill-neutral-loud-resting: "#6b6157"
+      ha-color-fill-neutral-loud-hover: "#5d5349"
+      ha-color-fill-neutral-loud-active: "#6b6157"
+      ha-color-on-neutral-loud: "#efe3c8"
       ha-color-fill-neutral-quiet-resting: "#17130f"
       ha-color-fill-neutral-quiet-hover: "#2d2822"
       ha-color-fill-neutral-quiet-active: "#17130f"
@@ -1034,6 +1358,20 @@ Great Hall Serpent:
       gh-gilt: "170,181,174"
       gh-glow: "80,200,130"
       gh-ink: "255,255,255"
+      # For the uix styles: the ribbon of a heading, the alcove of a section
+      # and the shade at the top of its arch (r,g,b and how much), the letter a notification arrives on, the
+      # house's sealing wax, and its seal.
+      gh-ribbon: "#004727"
+      gh-ribbon-text: "#efe3c8"
+      gh-alcove: "0,0,0"
+      gh-alcove-alpha: "0.28"
+      gh-alcove-shade: "0,0,0"
+      gh-alcove-shade-alpha: "0.28"
+      gh-letter: "#f4ead0"
+      gh-letter-ink: "#2b2118"
+      gh-letter-ink-secondary: "#5e4d38"
+      gh-wax: "#26a566"
+      gh-seal: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-40 -40 80 80'%3E%3Cpath d='M0-37C9-37 13-31 21-30S35-22 34-13 38 2 35 9 33 24 24 30 11 37 1 36-11 38-20 32-33 26-35 16-39 4-35-6-37-20-27-27-17-36-9-36 0-37Z' fill='%2326a566'/%3E%3Ccircle r='25' fill='none' stroke='%23017040' stroke-width='3'/%3E%3Ccircle r='22' fill='none' stroke='%23aab5ae' stroke-opacity='.55' stroke-width='1'/%3E%3Cg transform='scale(.62)' fill='%23aab5ae' color='%23aab5ae'%3E%3Cpath fill='none' stroke='currentColor' stroke-width='5' stroke-linecap='round' d='M-14 24C-26 12-6 4 0 0S20-14 8-22C2-26-6-22-6-16'/%3E%3Ccircle cx='-6' cy='-16' r='4'/%3E%3C/g%3E%3C/svg%3E\")"
       # The hall at night behind the dashboard: lancet windows under a
       # ribbed vault, house banners, floating candles over the long tables.
       lovelace-background: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 1000' preserveAspectRatio='xMidYMax slice'%3E%3Cdefs%3E%3ClinearGradient id='v' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%230b0908'/%3E%3Cstop offset='1' stop-color='%2317130f'/%3E%3C/linearGradient%3E%3ClinearGradient id='w' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%231c2633'/%3E%3Cstop offset='1' stop-color='%23121418'/%3E%3C/linearGradient%3E%3CradialGradient id='g'%3E%3Cstop offset='0' stop-color='%2350c882' stop-opacity='.08'/%3E%3Cstop offset='1' stop-color='%2350c882' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='d' cx='.5' cy='.35' r='.75'%3E%3Cstop offset='.55' stop-color='%2314110f' stop-opacity='0'/%3E%3Cstop offset='1' stop-color='%2314110f' stop-opacity='.85'/%3E%3C/radialGradient%3E%3Csymbol id='win' overflow='visible'%3E%3Cpath d='M-55 440V120Q-55 40 0 0Q55 40 55 120V440Z' fill='url(%23w)' stroke='%232c2620' stroke-width='6'/%3E%3Cpath d='M0 30V440M-55 250H55' stroke='%232c2620' stroke-width='4' fill='none'/%3E%3Ccircle cy='95' r='20' fill='none' stroke='%232c2620' stroke-width='4'/%3E%3C/symbol%3E%3Csymbol id='ban' overflow='visible'%3E%3Cpath d='M-30 0H30V190L0 165-30 190Z' fill='%23003b20' stroke='%2330322f' stroke-width='3'/%3E%3Cpath d='M-30 0H30V18H-30Z' fill='%2301331a'/%3E%3Cg transform='translate(0 85) scale(.75)' fill='%2330322f' color='%2330322f'%3E%3Cpath fill='none' stroke='currentColor' stroke-width='5' stroke-linecap='round' d='M-14 24C-26 12-6 4 0 0S20-14 8-22C2-26-6-22-6-16'/%3E%3Ccircle cx='-6' cy='-16' r='4'/%3E%3C/g%3E%3C/symbol%3E%3Csymbol id='c' overflow='visible'%3E%3Ccircle r='26' fill='url(%23g)'/%3E%3Crect x='-3' y='2' width='6' height='24' rx='1' fill='%23393125'/%3E%3Cellipse class='spark' cy='-3' rx='2.5' ry='5' fill='%23ffcf7a'/%3E%3C/symbol%3E%3C/defs%3E%3Crect width='1600' height='1000' fill='url(%23v)'/%3E%3Cpath d='M0 0Q400 210 800 120Q1200 210 1600 0M200 0Q500 160 800 120M1400 0Q1100 160 800 120' fill='none' stroke='%232a231c' stroke-width='5'/%3E%3Cpath d='M0 300H1600M0 380H1600M0 460H1600M0 540H1600M0 620H1600M0 700H1600' stroke='%231f1914' stroke-width='2'/%3E%3Cuse href='%23win' x='400' y='200'/%3E%3Cuse href='%23win' x='600' y='180'/%3E%3Cuse href='%23win' x='800' y='170'/%3E%3Cuse href='%23win' x='1000' y='180'/%3E%3Cuse href='%23win' x='1200' y='200'/%3E%3Cuse href='%23ban' x='500' y='190'/%3E%3Cuse href='%23ban' x='700' y='175'/%3E%3Cuse href='%23ban' x='900' y='175'/%3E%3Cuse href='%23ban' x='1100' y='190'/%3E%3Cuse href='%23ban' x='150' y='240'/%3E%3Cuse href='%23ban' x='1450' y='240'/%3E%3Cpath d='M0 720H1600V1000H0Z' fill='%23100d0b'/%3E%3Cpath d='M120 1000 690 735H730L420 1000ZM1480 1000 910 735H870L1180 1000Z' fill='%23241b14'/%3E%3Cpath d='M120 1000 690 735H730L420 1000M1480 1000 910 735H870L1180 1000' fill='none' stroke='%2333271c' stroke-width='3'/%3E%3Cpath d='M600 728H1000V742H600Z' fill='%2333271c'/%3E%3Cuse href='%23c' x='877' y='365'/%3E%3Cuse href='%23c' x='489' y='198'/%3E%3Cuse href='%23c' x='1460' y='309'/%3E%3Cuse href='%23c' x='461' y='432'/%3E%3Cuse href='%23c' x='838' y='73'/%3E%3Cuse href='%23c' x='1177' y='358'/%3E%3Cuse href='%23c' x='206' y='461'/%3E%3Cuse href='%23c' x='149' y='184'/%3E%3Cuse href='%23c' x='344' y='386'/%3E%3Cuse href='%23c' x='761' y='491'/%3E%3Cuse href='%23c' x='1231' y='150'/%3E%3Cuse href='%23c' x='346' y='468'/%3E%3Cuse href='%23c' x='196' y='375'/%3E%3Cuse href='%23c' x='938' y='211'/%3E%3Cuse href='%23c' x='93' y='497'/%3E%3Cuse href='%23c' x='1382' y='318'/%3E%3Cuse href='%23c' x='474' y='267'/%3E%3Cuse href='%23c' x='1406' y='176'/%3E%3Cuse href='%23c' x='676' y='478'/%3E%3Cuse href='%23c' x='798' y='333'/%3E%3Cuse href='%23c' x='67' y='108'/%3E%3Cuse href='%23c' x='188' y='301'/%3E%3Cuse href='%23c' x='565' y='212'/%3E%3Cuse href='%23c' x='98' y='293'/%3E%3Cuse href='%23c' x='285' y='277'/%3E%3Cuse href='%23c' x='1114' y='480'/%3E%3Crect width='1600' height='1000' fill='url(%23d)'/%3E%3C/svg%3E\") center bottom / cover no-repeat fixed, #14110f"
@@ -1285,6 +1623,20 @@ Great Hall Serpent:
       gh-gilt: "90,100,94"
       gh-glow: "40,130,80"
       gh-ink: "90,60,20"
+      # For the uix styles: the ribbon of a heading, the alcove of a section
+      # and the shade at the top of its arch (r,g,b and how much), the letter a notification arrives on, the
+      # house's sealing wax, and its seal.
+      gh-ribbon: "#c8ffdb"
+      gh-ribbon-text: "#2b2118"
+      gh-alcove: "255,251,240"
+      gh-alcove-alpha: "0.4"
+      gh-alcove-shade: "90,60,20"
+      gh-alcove-shade-alpha: "0.1"
+      gh-letter: "#f4ead0"
+      gh-letter-ink: "#2b2118"
+      gh-letter-ink-secondary: "#5e4d38"
+      gh-wax: "#26a566"
+      gh-seal: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-40 -40 80 80'%3E%3Cpath d='M0-37C9-37 13-31 21-30S35-22 34-13 38 2 35 9 33 24 24 30 11 37 1 36-11 38-20 32-33 26-35 16-39 4-35-6-37-20-27-27-17-36-9-36 0-37Z' fill='%2326a566'/%3E%3Ccircle r='25' fill='none' stroke='%23017040' stroke-width='3'/%3E%3Ccircle r='22' fill='none' stroke='%23aab5ae' stroke-opacity='.55' stroke-width='1'/%3E%3Cg transform='scale(.62)' fill='%23aab5ae' color='%23aab5ae'%3E%3Cpath fill='none' stroke='currentColor' stroke-width='5' stroke-linecap='round' d='M-14 24C-26 12-6 4 0 0S20-14 8-22C2-26-6-22-6-16'/%3E%3Ccircle cx='-6' cy='-16' r='4'/%3E%3C/g%3E%3C/svg%3E\")"
       # The hall by day: the same hall in sunlight and parchment.
       lovelace-background: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 1000' preserveAspectRatio='xMidYMax slice'%3E%3Cdefs%3E%3ClinearGradient id='v' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23f5eedb'/%3E%3Cstop offset='1' stop-color='%23ebdfc2'/%3E%3C/linearGradient%3E%3ClinearGradient id='w' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23fffaf0'/%3E%3Cstop offset='1' stop-color='%23f6eedb'/%3E%3C/linearGradient%3E%3ClinearGradient id='s' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23fffdf6' stop-opacity='.55'/%3E%3Cstop offset='1' stop-color='%23fffdf6' stop-opacity='0'/%3E%3C/linearGradient%3E%3CradialGradient id='d' cx='.5' cy='.35' r='.75'%3E%3Cstop offset='.55' stop-color='%23e9dcbc' stop-opacity='0'/%3E%3Cstop offset='1' stop-color='%23e9dcbc' stop-opacity='.7'/%3E%3C/radialGradient%3E%3Csymbol id='win' overflow='visible'%3E%3Cpath d='M-55 440V120Q-55 40 0 0Q55 40 55 120V440Z' fill='url(%23w)' stroke='%23d4c5a2' stroke-width='6'/%3E%3Cpath d='M0 30V440M-55 250H55' stroke='%23d4c5a2' stroke-width='4' fill='none'/%3E%3Ccircle cy='95' r='20' fill='none' stroke='%23d4c5a2' stroke-width='4'/%3E%3C/symbol%3E%3Csymbol id='ban' overflow='visible'%3E%3Cpath d='M-30 0H30V190L0 165-30 190Z' fill='%23c8ffdb' stroke='%23ccc6ae' stroke-width='3'/%3E%3Cpath d='M-30 0H30V18H-30Z' fill='%23a7f3c2'/%3E%3Cg transform='translate(0 85) scale(.75)' fill='%23ccc6ae' color='%23ccc6ae'%3E%3Cpath fill='none' stroke='currentColor' stroke-width='5' stroke-linecap='round' d='M-14 24C-26 12-6 4 0 0S20-14 8-22C2-26-6-22-6-16'/%3E%3Ccircle cx='-6' cy='-16' r='4'/%3E%3C/g%3E%3C/symbol%3E%3Csymbol id='c' overflow='visible'%3E%3Crect x='-3' y='2' width='6' height='24' rx='1' fill='%23f6efdf'/%3E%3Cpath d='M0 2V-4' stroke='%23d5c5a2' stroke-width='1.5'/%3E%3C/symbol%3E%3C/defs%3E%3Crect width='1600' height='1000' fill='url(%23v)'/%3E%3Cpath d='M0 0Q400 210 800 120Q1200 210 1600 0M200 0Q500 160 800 120M1400 0Q1100 160 800 120' fill='none' stroke='%23d9cba8' stroke-width='5'/%3E%3Cpath d='M0 300H1600M0 380H1600M0 460H1600M0 540H1600M0 620H1600M0 700H1600' stroke='%23e0d3b3' stroke-width='2'/%3E%3Cpath d='M345 640 455 640 620 1000 120 1000ZM745 610 855 610 980 1000 620 1000ZM1145 640 1255 640 1480 1000 980 1000Z' fill='url(%23s)'/%3E%3Cuse href='%23win' x='400' y='200'/%3E%3Cuse href='%23win' x='600' y='180'/%3E%3Cuse href='%23win' x='800' y='170'/%3E%3Cuse href='%23win' x='1000' y='180'/%3E%3Cuse href='%23win' x='1200' y='200'/%3E%3Cuse href='%23ban' x='500' y='190'/%3E%3Cuse href='%23ban' x='700' y='175'/%3E%3Cuse href='%23ban' x='900' y='175'/%3E%3Cuse href='%23ban' x='1100' y='190'/%3E%3Cuse href='%23ban' x='150' y='240'/%3E%3Cuse href='%23ban' x='1450' y='240'/%3E%3Cpath d='M0 720H1600V1000H0Z' fill='%23e4d6b6'/%3E%3Cpath d='M120 1000 690 735H730L420 1000ZM1480 1000 910 735H870L1180 1000Z' fill='%23dccaa6'/%3E%3Cpath d='M120 1000 690 735H730L420 1000M1480 1000 910 735H870L1180 1000' fill='none' stroke='%23d8c59f' stroke-width='3'/%3E%3Cpath d='M600 728H1000V742H600Z' fill='%23d8c59f'/%3E%3Cuse href='%23c' x='877' y='365'/%3E%3Cuse href='%23c' x='489' y='198'/%3E%3Cuse href='%23c' x='1460' y='309'/%3E%3Cuse href='%23c' x='461' y='432'/%3E%3Cuse href='%23c' x='838' y='73'/%3E%3Cuse href='%23c' x='1177' y='358'/%3E%3Cuse href='%23c' x='206' y='461'/%3E%3Cuse href='%23c' x='149' y='184'/%3E%3Cuse href='%23c' x='344' y='386'/%3E%3Cuse href='%23c' x='761' y='491'/%3E%3Cuse href='%23c' x='1231' y='150'/%3E%3Cuse href='%23c' x='346' y='468'/%3E%3Cuse href='%23c' x='196' y='375'/%3E%3Cuse href='%23c' x='938' y='211'/%3E%3Cuse href='%23c' x='93' y='497'/%3E%3Cuse href='%23c' x='1382' y='318'/%3E%3Cuse href='%23c' x='474' y='267'/%3E%3Cuse href='%23c' x='1406' y='176'/%3E%3Cuse href='%23c' x='676' y='478'/%3E%3Cuse href='%23c' x='798' y='333'/%3E%3Cuse href='%23c' x='67' y='108'/%3E%3Cuse href='%23c' x='188' y='301'/%3E%3Cuse href='%23c' x='565' y='212'/%3E%3Cuse href='%23c' x='98' y='293'/%3E%3Cuse href='%23c' x='285' y='277'/%3E%3Cuse href='%23c' x='1114' y='480'/%3E%3Crect width='1600' height='1000' fill='url(%23d)'/%3E%3C/svg%3E\") center bottom / cover no-repeat fixed, #e9dcbc"
 
@@ -1295,67 +1647,161 @@ Great Hall Serpent:
 # blue candle glow.
 Great Hall Eagle:
   uix-theme: Great Hall Eagle
-  uix-card: |
-    /* Cards: a gilt frame with corner brackets, a faint candle glow and stone courses. */
-    ha-card {
-      position: relative;
-      background-image:
-        radial-gradient(ellipse at 0% 0%, rgba(var(--gh-glow), .09), transparent 55%),
-        repeating-linear-gradient(0deg, rgba(var(--gh-ink), .025) 0 1px, transparent 1px 38px);
-      transition: box-shadow .25s ease, border-color .25s ease;
-    }
-    ha-card:hover {
-      border-color: rgba(var(--gh-gilt), .7);
-      box-shadow: 0 0 0 1px rgba(var(--gh-gilt), .15), 0 6px 26px rgba(var(--gh-glow), .16), var(--ha-card-box-shadow);
-    }
-    ha-card::after {
-      content: "";
-      position: absolute;
-      inset: 4px;
-      pointer-events: none;
-      z-index: 1;
-      opacity: .8;
-      --gh-bracket: linear-gradient(rgb(var(--gh-gilt)), rgb(var(--gh-gilt)));
-      background:
-        var(--gh-bracket) top left / 12px 2px no-repeat,
-        var(--gh-bracket) top left / 2px 12px no-repeat,
-        var(--gh-bracket) top right / 12px 2px no-repeat,
-        var(--gh-bracket) top right / 2px 12px no-repeat,
-        var(--gh-bracket) bottom left / 12px 2px no-repeat,
-        var(--gh-bracket) bottom left / 2px 12px no-repeat,
-        var(--gh-bracket) bottom right / 12px 2px no-repeat,
-        var(--gh-bracket) bottom right / 2px 12px no-repeat;
-    }
-    /* Card titles: small caps, a gilt rule, and a candle flicker. */
-    .card-header {
-      font-variant: small-caps;
-      letter-spacing: .09em;
-      color: var(--ha-card-header-color);
-      padding-bottom: 12px;
-      background: linear-gradient(90deg, rgba(var(--gh-gilt), .7), transparent 85%) 16px calc(100% - 4px) / calc(100% - 32px) 1px no-repeat;
-    }
-    @media (prefers-reduced-motion: no-preference) {
-      .card-header { animation: gh-flicker 5s ease-in-out infinite; }
-      @keyframes gh-flicker {
-        0%, 100% { text-shadow: 0 0 6px rgba(var(--gh-glow), .35); }
-        45% { text-shadow: 0 0 10px rgba(var(--gh-glow), .6); }
-        70% { text-shadow: 0 0 5px rgba(var(--gh-glow), .3); }
+  uix-card-yaml: |
+    ".": |
+      /* Cards: a thin gilt edge, a faint candle glow and stone courses. */
+      ha-card {
+        position: relative;
+        background-image:
+          radial-gradient(ellipse at 0% 0%, rgba(var(--gh-glow), .09), transparent 55%),
+          repeating-linear-gradient(0deg, rgba(var(--gh-ink), .025) 0 1px, transparent 1px 38px);
+        transition: box-shadow .25s ease, border-color .25s ease;
       }
-    }
-    /* No frame on heading rows ("Favorites", "Main Floor"), nor on a card
-       given the class gh-plain (uix: {class: gh-plain}). */
-    :host(hui-heading-card) ha-card,
-    ha-card[class*="heading"],
-    ha-card.gh-plain,
-    :host(.gh-plain) ha-card {
-      border: none !important;
-      box-shadow: none !important;
-      background: none !important;
-    }
-    :host(hui-heading-card) ha-card::after,
-    ha-card[class*="heading"]::after,
-    ha-card.gh-plain::after,
-    :host(.gh-plain) ha-card::after { display: none !important; }
+      ha-card:hover {
+        border-color: rgba(var(--gh-gilt), .7);
+        box-shadow: 0 0 0 1px rgba(var(--gh-gilt), .15), 0 6px 26px rgba(var(--gh-glow), .16), var(--ha-card-box-shadow);
+      }
+      /* Card titles: small caps, a gilt rule, and a candle flicker. */
+      .card-header {
+        font-variant: small-caps;
+        letter-spacing: .09em;
+        color: var(--ha-card-header-color);
+        padding-bottom: 12px;
+        background: linear-gradient(90deg, rgba(var(--gh-gilt), .7), transparent 85%) 16px calc(100% - 4px) / calc(100% - 32px) 1px no-repeat;
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        .card-header { animation: gh-flicker 5s ease-in-out infinite; }
+        @keyframes gh-flicker {
+          0%, 100% { text-shadow: 0 0 6px rgba(var(--gh-glow), .35); }
+          45% { text-shadow: 0 0 10px rgba(var(--gh-glow), .6); }
+          70% { text-shadow: 0 0 5px rgba(var(--gh-glow), .3); }
+        }
+      }
+      /* No frame on heading rows ("Favorites", "Main Floor"), nor on a card
+         given the class gh-plain (uix: {class: gh-plain}). */
+      :host(hui-heading-card) ha-card,
+      ha-card[class*="heading"],
+      ha-card.gh-plain,
+      :host(.gh-plain) ha-card {
+        border: none !important;
+        box-shadow: none !important;
+        background: none !important;
+      }
+      /* Tile cards. The tile marks itself .active when on, and its icon carries
+         data-domain and data-state, so each kind of tile gets its own magic. */
+
+      /* The name in small caps; the state beneath it in italic, like a note in ink. */
+      ha-tile-info {
+        font-variant: small-caps;
+        letter-spacing: .04em;
+        --ha-tile-info-secondary-color: var(--secondary-text-color);
+      }
+      ha-tile-info [slot="secondary"] {
+        font-variant: normal;
+        letter-spacing: normal;
+        font-style: italic;
+      }
+
+      /* The icon is a wax seal: hand-poured, a touch uneven. */
+      ha-tile-icon {
+        --tile-icon-border-radius: 47% 53% 50% 50% / 53% 47% 52% 48%;
+        --tile-icon-opacity: .22;
+        --tile-icon-hover-opacity: .38;
+        border-radius: 47% 53% 50% 50% / 53% 47% 52% 48%;
+        transition: filter .4s ease, box-shadow .4s ease, transform 180ms ease-in-out;
+      }
+      ha-tile-icon.image { border-radius: var(--ha-picture-border-radius, 6px); }
+      ha-card.active ha-tile-icon { --tile-icon-opacity: .3; }
+
+      /* A lit tile: the colour of what is on spreads from the seal like candlelight. */
+      ha-card.active {
+        background-image:
+          radial-gradient(circle at 34px 50%, color-mix(in srgb, var(--tile-color) 14%, transparent), transparent 70%),
+          radial-gradient(ellipse at 0% 0%, rgba(var(--gh-glow), .09), transparent 55%),
+          repeating-linear-gradient(0deg, rgba(var(--gh-ink), .025) 0 1px, transparent 1px 38px);
+      }
+
+      /* Lights that are on glow in their own colour, and flicker like a flame. */
+      ha-tile-icon[data-domain="light"][data-state="on"] {
+        filter: drop-shadow(0 0 6px color-mix(in srgb, var(--tile-color) 70%, transparent));
+      }
+
+      /* Wards: an armed alarm and a locked lock wear a shimmering ring. */
+      ha-tile-icon[data-domain="alarm_control_panel"][data-state^="armed"],
+      ha-tile-icon[data-domain="lock"][data-state="locked"] {
+        box-shadow: 0 0 0 2px color-mix(in srgb, var(--tile-color) 55%, transparent), 0 0 10px color-mix(in srgb, var(--tile-color) 45%, transparent);
+      }
+
+      /* Something left open: an amber ring, a ward that is down. */
+      ha-tile-icon[data-domain="lock"][data-state="unlocked"],
+      ha-tile-icon[data-domain="lock"][data-state="open"],
+      ha-tile-icon[data-domain="cover"][data-state="open"] {
+        box-shadow: 0 0 0 2px color-mix(in srgb, var(--warning-color) 60%, transparent);
+      }
+
+      /* The hearth: embers when heating, frost when cooling. */
+      ha-tile-icon[data-domain="climate"][data-state="heat"],
+      ha-tile-icon[data-domain="water_heater"]:not([data-state="off"]) {
+        filter: drop-shadow(0 0 6px color-mix(in srgb, var(--state-climate-heat-color) 70%, transparent));
+      }
+      ha-tile-icon[data-domain="climate"][data-state="cool"] {
+        filter: drop-shadow(0 0 6px color-mix(in srgb, var(--state-climate-cool-color) 70%, transparent));
+      }
+
+      /* Music playing: a soft halo. */
+      ha-tile-icon[data-domain="media_player"][data-state="playing"] {
+        filter: drop-shadow(0 0 5px color-mix(in srgb, var(--tile-color) 55%, transparent));
+      }
+
+      @media (prefers-reduced-motion: no-preference) {
+        ha-tile-icon[data-domain="light"][data-state="on"] { animation: gh-candle 4.2s ease-in-out infinite; }
+        ha-tile-icon[data-domain="climate"][data-state="heat"] { animation: gh-ember 3.4s ease-in-out infinite; }
+        ha-tile-icon[data-domain="alarm_control_panel"][data-state^="armed"],
+        ha-tile-icon[data-domain="lock"][data-state="locked"] { animation: gh-ward 5s ease-in-out infinite; }
+        @keyframes gh-candle {
+          0%, 100% { filter: drop-shadow(0 0 6px color-mix(in srgb, var(--tile-color) 70%, transparent)); }
+          40% { filter: drop-shadow(0 0 10px color-mix(in srgb, var(--tile-color) 85%, transparent)); }
+          70% { filter: drop-shadow(0 0 5px color-mix(in srgb, var(--tile-color) 60%, transparent)); }
+        }
+        @keyframes gh-ember {
+          0%, 100% { filter: drop-shadow(0 0 5px color-mix(in srgb, var(--state-climate-heat-color) 60%, transparent)); }
+          50% { filter: drop-shadow(0 0 10px color-mix(in srgb, var(--state-climate-heat-color) 85%, transparent)); }
+        }
+        @keyframes gh-ward {
+          0%, 100% { box-shadow: 0 0 0 2px color-mix(in srgb, var(--tile-color) 45%, transparent), 0 0 8px color-mix(in srgb, var(--tile-color) 30%, transparent); }
+          50% { box-shadow: 0 0 0 2px color-mix(in srgb, var(--tile-color) 75%, transparent), 0 0 16px color-mix(in srgb, var(--tile-color) 55%, transparent); }
+        }
+      }
+      /* Heading cards. A title is a ribbon banner in the house colour, notched at
+         both ends with gilt piping; a subtitle is small caps on a gilt rule. */
+      :host(hui-heading-card) .content.title {
+        flex: 0 1 auto;
+        padding: 3px 26px;
+        color: var(--gh-ribbon-text);
+        background:
+          linear-gradient(rgba(var(--gh-gilt), .8), rgba(var(--gh-gilt), .8)) top / 100% 1px no-repeat,
+          linear-gradient(rgba(var(--gh-gilt), .8), rgba(var(--gh-gilt), .8)) bottom / 100% 1px no-repeat,
+          linear-gradient(180deg, rgba(255, 255, 255, .06), transparent 50%, rgba(0, 0, 0, .14)),
+          var(--gh-ribbon);
+        clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 50%, 100% 100%, 0 100%, 12px 50%);
+        font-variant: small-caps;
+        letter-spacing: .08em;
+      }
+      :host(hui-heading-card) .content.title ha-icon { color: rgb(var(--gh-gilt)); }
+      :host(hui-heading-card) .content.subtitle {
+        font-variant: small-caps;
+        letter-spacing: .06em;
+        padding-bottom: 3px;
+        background: linear-gradient(90deg, rgba(var(--gh-gilt), .6), transparent) bottom / 100% 1px no-repeat;
+      }
+    "ha-tile-icon $": |
+      /* Inside the seal: a gilt rim, a little relief, light from above. */
+      .container {
+        box-shadow:
+          inset 0 0 0 1px rgba(var(--gh-gilt), .55),
+          inset 0 2px 3px rgba(255, 255, 255, .07),
+          inset 0 -3px 6px rgba(0, 0, 0, .3);
+      }
   uix-root: |
     /* The dashboard header: a candle-lit bar on a gilt rule, small-caps title. */
     .toolbar, .header {
@@ -1392,6 +1838,16 @@ Great Hall Eagle:
       box-shadow: inset 3px 0 0 rgb(var(--gh-gilt)), inset 0 0 18px rgba(var(--gh-glow), .10);
     }
     .divider, .profile, .notifications-container { border-color: rgba(var(--gh-gilt), .3) !important; }
+    /* The house seal beside the title, while the sidebar is open. */
+    :host([expanded]) .title::before {
+      content: "";
+      display: inline-block;
+      width: 26px;
+      height: 26px;
+      margin-inline-end: 10px;
+      vertical-align: middle;
+      background: var(--gh-seal) center / contain no-repeat;
+    }
   uix-more-info: |
     /* Dialogs, more-info too: a gilt outline and a candle glow. */
     :host {
@@ -1401,6 +1857,15 @@ Great Hall Eagle:
       --mdc-dialog-heading-ink-color: var(--ha-card-header-color);
       --dialog-box-shadow: 0 0 0 1px rgba(var(--gh-gilt), .4), 0 12px 48px rgba(0, 0, 0, .65), 0 0 60px rgba(var(--gh-glow), .10);
       --ha-dialog-box-shadow: var(--dialog-box-shadow);
+    }
+    /* More-info: the house seal pressed beside the name, set in small caps. */
+    .title {
+      padding-inline-start: 40px;
+      background: var(--gh-seal) left center / 32px 32px no-repeat;
+    }
+    .title .main {
+      font-variant: small-caps;
+      letter-spacing: .05em;
     }
   uix-dialog: |
     /* Dialogs, more-info too: a gilt outline and a candle glow. */
@@ -1413,15 +1878,50 @@ Great Hall Eagle:
       --ha-dialog-box-shadow: var(--dialog-box-shadow);
     }
   uix-badge: |
-    /* Badges: a rounded plaque with gilt icons, no frame. */
+    /* Badges: a rounded plaque; its icon is a little wax seal in the colour of
+       the state, with a gilt glyph. */
     :host { --ha-badge-border-radius: 6px; border-radius: 6px; }
-    ha-badge, ha-heading-badge, .badge { --ha-badge-border-radius: 6px; border-radius: 6px !important; }
-    ha-state-icon, ha-icon { color: rgb(var(--gh-gilt)) !important; }
+    ha-badge, .badge { --ha-badge-border-radius: 6px; border-radius: 6px !important; }
+    ha-badge > [slot="icon"]:not(img) {
+      box-sizing: content-box;
+      padding: 5px;
+      margin-inline-start: -8px;
+      border-radius: 47% 53% 50% 50% / 53% 47% 52% 48%;
+      background: color-mix(in srgb, var(--badge-color, rgb(var(--gh-gilt))) 26%, var(--card-background-color));
+      box-shadow: inset 0 0 0 1px rgba(var(--gh-gilt), .5), inset 0 -2px 4px rgba(0, 0, 0, .25);
+      color: rgb(var(--gh-gilt)) !important;
+    }
   uix-heading-badge: |
-    /* Badges: a rounded plaque with gilt icons, no frame. */
-    :host { --ha-badge-border-radius: 6px; border-radius: 6px; }
-    ha-badge, ha-heading-badge, .badge { --ha-badge-border-radius: 6px; border-radius: 6px !important; }
-    ha-state-icon, ha-icon { color: rgb(var(--gh-gilt)) !important; }
+    /* Heading badges: the icon a tiny wax seal in the colour of the state. */
+    ha-heading-badge > [slot="icon"]:not(img) {
+      box-sizing: content-box;
+      padding: 3px;
+      border-radius: 47% 53% 50% 50% / 53% 47% 52% 48%;
+      background: color-mix(in srgb, var(--icon-color, rgb(var(--gh-gilt))) 24%, transparent);
+      box-shadow: inset 0 0 0 1px rgba(var(--gh-gilt), .45);
+    }
+  uix-toast: |
+    /* Notifications arrive as a letter: parchment, ink, a gilt edge, and a band
+       of the house's sealing wax down the side. The toast takes its colours from
+       these, so setting them on it is enough. */
+    ha-toast {
+      --ha-color-neutral-10: var(--gh-letter);
+      --ha-color-on-neutral-loud: var(--gh-letter-ink);
+      --ha-color-neutral-70: var(--gh-letter-ink-secondary);
+      --ha-border-radius-sm: 4px;
+      --wa-shadow-l: inset 5px 0 0 var(--gh-wax), 0 0 0 1px rgba(var(--gh-gilt), .6), 0 10px 30px rgba(0, 0, 0, .45);
+      font-family: var(--ha-font-family-body);
+    }
+  uix-grid-section: |
+    /* Sections: each is an alcove in the hall wall, arched at the top: deeper
+       than the stone around it by night, lit by the windows by day. Not while
+       editing the dashboard. */
+    .container:not(.edit-mode) {
+      padding: 26px 12px 12px;
+      border-radius: 50% 50% 6px 6px / 36px 36px 6px 6px;
+      background: linear-gradient(180deg, rgba(var(--gh-ink), .03), transparent 40%), rgba(var(--gh-alcove), var(--gh-alcove-alpha));
+      box-shadow: inset 0 0 0 1px rgba(var(--gh-gilt), .18), inset 0 10px 22px rgba(var(--gh-alcove-shade), var(--gh-alcove-shade-alpha));
+    }
   modes:
     dark:
       # The hall: page, cards and text.
@@ -1484,10 +1984,10 @@ Great Hall Eagle:
       ha-color-neutral-80: "#e4ddd5"
       ha-color-neutral-90: "#f5eee7"
       ha-color-neutral-95: "#fcf6ef"
-      ha-color-fill-neutral-loud-resting: "#c6bcb0"
-      ha-color-fill-neutral-loud-hover: "#d6ccc0"
-      ha-color-fill-neutral-loud-active: "#c6bcb0"
-      ha-color-on-neutral-loud: "#14110f"
+      ha-color-fill-neutral-loud-resting: "#6b6157"
+      ha-color-fill-neutral-loud-hover: "#5d5349"
+      ha-color-fill-neutral-loud-active: "#6b6157"
+      ha-color-on-neutral-loud: "#efe3c8"
       ha-color-fill-neutral-quiet-resting: "#17130f"
       ha-color-fill-neutral-quiet-hover: "#2d2822"
       ha-color-fill-neutral-quiet-active: "#17130f"
@@ -1671,6 +2171,20 @@ Great Hall Eagle:
       gh-gilt: "176,141,87"
       gh-glow: "110,150,255"
       gh-ink: "255,255,255"
+      # For the uix styles: the ribbon of a heading, the alcove of a section
+      # and the shade at the top of its arch (r,g,b and how much), the letter a notification arrives on, the
+      # house's sealing wax, and its seal.
+      gh-ribbon: "#163676"
+      gh-ribbon-text: "#efe3c8"
+      gh-alcove: "0,0,0"
+      gh-alcove-alpha: "0.28"
+      gh-alcove-shade: "0,0,0"
+      gh-alcove-shade-alpha: "0.28"
+      gh-letter: "#f4ead0"
+      gh-letter-ink: "#2b2118"
+      gh-letter-ink-secondary: "#5e4d38"
+      gh-wax: "#5789e8"
+      gh-seal: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-40 -40 80 80'%3E%3Cpath d='M0-37C9-37 13-31 21-30S35-22 34-13 38 2 35 9 33 24 24 30 11 37 1 36-11 38-20 32-33 26-35 16-39 4-35-6-37-20-27-27-17-36-9-36 0-37Z' fill='%235789e8'/%3E%3Ccircle r='25' fill='none' stroke='%232f59ab' stroke-width='3'/%3E%3Ccircle r='22' fill='none' stroke='%23b08d57' stroke-opacity='.55' stroke-width='1'/%3E%3Cg transform='scale(.62)' fill='%23b08d57' color='%23b08d57'%3E%3Cpath fill='none' stroke='currentColor' stroke-width='5' stroke-linejoin='round' d='M-26-6 0 8 26-6M-22 6 0 18 22 6M-16 18 0 26 16 18'/%3E%3Ccircle cy='-12' r='6'/%3E%3C/g%3E%3C/svg%3E\")"
       # The hall at night behind the dashboard: lancet windows under a
       # ribbed vault, house banners, floating candles over the long tables.
       lovelace-background: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 1000' preserveAspectRatio='xMidYMax slice'%3E%3Cdefs%3E%3ClinearGradient id='v' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%230b0908'/%3E%3Cstop offset='1' stop-color='%2317130f'/%3E%3C/linearGradient%3E%3ClinearGradient id='w' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%231c2633'/%3E%3Cstop offset='1' stop-color='%23121418'/%3E%3C/linearGradient%3E%3CradialGradient id='g'%3E%3Cstop offset='0' stop-color='%236e96ff' stop-opacity='.08'/%3E%3Cstop offset='1' stop-color='%236e96ff' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='d' cx='.5' cy='.35' r='.75'%3E%3Cstop offset='.55' stop-color='%2314110f' stop-opacity='0'/%3E%3Cstop offset='1' stop-color='%2314110f' stop-opacity='.85'/%3E%3C/radialGradient%3E%3Csymbol id='win' overflow='visible'%3E%3Cpath d='M-55 440V120Q-55 40 0 0Q55 40 55 120V440Z' fill='url(%23w)' stroke='%232c2620' stroke-width='6'/%3E%3Cpath d='M0 30V440M-55 250H55' stroke='%232c2620' stroke-width='4' fill='none'/%3E%3Ccircle cy='95' r='20' fill='none' stroke='%232c2620' stroke-width='4'/%3E%3C/symbol%3E%3Csymbol id='ban' overflow='visible'%3E%3Cpath d='M-30 0H30V190L0 165-30 190Z' fill='%230e2e6d' stroke='%233f2f17' stroke-width='3'/%3E%3Cpath d='M-30 0H30V18H-30Z' fill='%2309255b'/%3E%3Cg transform='translate(0 85) scale(.75)' fill='%233f2f17' color='%233f2f17'%3E%3Cpath fill='none' stroke='currentColor' stroke-width='5' stroke-linejoin='round' d='M-26-6 0 8 26-6M-22 6 0 18 22 6M-16 18 0 26 16 18'/%3E%3Ccircle cy='-12' r='6'/%3E%3C/g%3E%3C/symbol%3E%3Csymbol id='c' overflow='visible'%3E%3Ccircle r='26' fill='url(%23g)'/%3E%3Crect x='-3' y='2' width='6' height='24' rx='1' fill='%23393125'/%3E%3Cellipse class='spark' cy='-3' rx='2.5' ry='5' fill='%23ffcf7a'/%3E%3C/symbol%3E%3C/defs%3E%3Crect width='1600' height='1000' fill='url(%23v)'/%3E%3Cpath d='M0 0Q400 210 800 120Q1200 210 1600 0M200 0Q500 160 800 120M1400 0Q1100 160 800 120' fill='none' stroke='%232a231c' stroke-width='5'/%3E%3Cpath d='M0 300H1600M0 380H1600M0 460H1600M0 540H1600M0 620H1600M0 700H1600' stroke='%231f1914' stroke-width='2'/%3E%3Cuse href='%23win' x='400' y='200'/%3E%3Cuse href='%23win' x='600' y='180'/%3E%3Cuse href='%23win' x='800' y='170'/%3E%3Cuse href='%23win' x='1000' y='180'/%3E%3Cuse href='%23win' x='1200' y='200'/%3E%3Cuse href='%23ban' x='500' y='190'/%3E%3Cuse href='%23ban' x='700' y='175'/%3E%3Cuse href='%23ban' x='900' y='175'/%3E%3Cuse href='%23ban' x='1100' y='190'/%3E%3Cuse href='%23ban' x='150' y='240'/%3E%3Cuse href='%23ban' x='1450' y='240'/%3E%3Cpath d='M0 720H1600V1000H0Z' fill='%23100d0b'/%3E%3Cpath d='M120 1000 690 735H730L420 1000ZM1480 1000 910 735H870L1180 1000Z' fill='%23241b14'/%3E%3Cpath d='M120 1000 690 735H730L420 1000M1480 1000 910 735H870L1180 1000' fill='none' stroke='%2333271c' stroke-width='3'/%3E%3Cpath d='M600 728H1000V742H600Z' fill='%2333271c'/%3E%3Cuse href='%23c' x='877' y='365'/%3E%3Cuse href='%23c' x='489' y='198'/%3E%3Cuse href='%23c' x='1460' y='309'/%3E%3Cuse href='%23c' x='461' y='432'/%3E%3Cuse href='%23c' x='838' y='73'/%3E%3Cuse href='%23c' x='1177' y='358'/%3E%3Cuse href='%23c' x='206' y='461'/%3E%3Cuse href='%23c' x='149' y='184'/%3E%3Cuse href='%23c' x='344' y='386'/%3E%3Cuse href='%23c' x='761' y='491'/%3E%3Cuse href='%23c' x='1231' y='150'/%3E%3Cuse href='%23c' x='346' y='468'/%3E%3Cuse href='%23c' x='196' y='375'/%3E%3Cuse href='%23c' x='938' y='211'/%3E%3Cuse href='%23c' x='93' y='497'/%3E%3Cuse href='%23c' x='1382' y='318'/%3E%3Cuse href='%23c' x='474' y='267'/%3E%3Cuse href='%23c' x='1406' y='176'/%3E%3Cuse href='%23c' x='676' y='478'/%3E%3Cuse href='%23c' x='798' y='333'/%3E%3Cuse href='%23c' x='67' y='108'/%3E%3Cuse href='%23c' x='188' y='301'/%3E%3Cuse href='%23c' x='565' y='212'/%3E%3Cuse href='%23c' x='98' y='293'/%3E%3Cuse href='%23c' x='285' y='277'/%3E%3Cuse href='%23c' x='1114' y='480'/%3E%3Crect width='1600' height='1000' fill='url(%23d)'/%3E%3C/svg%3E\") center bottom / cover no-repeat fixed, #14110f"
@@ -1922,6 +2436,20 @@ Great Hall Eagle:
       gh-gilt: "122,90,42"
       gh-glow: "63,111,176"
       gh-ink: "90,60,20"
+      # For the uix styles: the ribbon of a heading, the alcove of a section
+      # and the shade at the top of its arch (r,g,b and how much), the letter a notification arrives on, the
+      # house's sealing wax, and its seal.
+      gh-ribbon: "#e7f0ff"
+      gh-ribbon-text: "#2b2118"
+      gh-alcove: "255,251,240"
+      gh-alcove-alpha: "0.4"
+      gh-alcove-shade: "90,60,20"
+      gh-alcove-shade-alpha: "0.1"
+      gh-letter: "#f4ead0"
+      gh-letter-ink: "#2b2118"
+      gh-letter-ink-secondary: "#5e4d38"
+      gh-wax: "#5789e8"
+      gh-seal: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-40 -40 80 80'%3E%3Cpath d='M0-37C9-37 13-31 21-30S35-22 34-13 38 2 35 9 33 24 24 30 11 37 1 36-11 38-20 32-33 26-35 16-39 4-35-6-37-20-27-27-17-36-9-36 0-37Z' fill='%235789e8'/%3E%3Ccircle r='25' fill='none' stroke='%232f59ab' stroke-width='3'/%3E%3Ccircle r='22' fill='none' stroke='%23b08d57' stroke-opacity='.55' stroke-width='1'/%3E%3Cg transform='scale(.62)' fill='%23b08d57' color='%23b08d57'%3E%3Cpath fill='none' stroke='currentColor' stroke-width='5' stroke-linejoin='round' d='M-26-6 0 8 26-6M-22 6 0 18 22 6M-16 18 0 26 16 18'/%3E%3Ccircle cy='-12' r='6'/%3E%3C/g%3E%3C/svg%3E\")"
       # The hall by day: the same hall in sunlight and parchment.
       lovelace-background: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 1000' preserveAspectRatio='xMidYMax slice'%3E%3Cdefs%3E%3ClinearGradient id='v' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23f5eedb'/%3E%3Cstop offset='1' stop-color='%23ebdfc2'/%3E%3C/linearGradient%3E%3ClinearGradient id='w' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23fffaf0'/%3E%3Cstop offset='1' stop-color='%23f6eedb'/%3E%3C/linearGradient%3E%3ClinearGradient id='s' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23fffdf6' stop-opacity='.55'/%3E%3Cstop offset='1' stop-color='%23fffdf6' stop-opacity='0'/%3E%3C/linearGradient%3E%3CradialGradient id='d' cx='.5' cy='.35' r='.75'%3E%3Cstop offset='.55' stop-color='%23e9dcbc' stop-opacity='0'/%3E%3Cstop offset='1' stop-color='%23e9dcbc' stop-opacity='.7'/%3E%3C/radialGradient%3E%3Csymbol id='win' overflow='visible'%3E%3Cpath d='M-55 440V120Q-55 40 0 0Q55 40 55 120V440Z' fill='url(%23w)' stroke='%23d4c5a2' stroke-width='6'/%3E%3Cpath d='M0 30V440M-55 250H55' stroke='%23d4c5a2' stroke-width='4' fill='none'/%3E%3Ccircle cy='95' r='20' fill='none' stroke='%23d4c5a2' stroke-width='4'/%3E%3C/symbol%3E%3Csymbol id='ban' overflow='visible'%3E%3Cpath d='M-30 0H30V190L0 165-30 190Z' fill='%23e7f0ff' stroke='%23d8c59f' stroke-width='3'/%3E%3Cpath d='M-30 0H30V18H-30Z' fill='%23cddffe'/%3E%3Cg transform='translate(0 85) scale(.75)' fill='%23d8c59f' color='%23d8c59f'%3E%3Cpath fill='none' stroke='currentColor' stroke-width='5' stroke-linejoin='round' d='M-26-6 0 8 26-6M-22 6 0 18 22 6M-16 18 0 26 16 18'/%3E%3Ccircle cy='-12' r='6'/%3E%3C/g%3E%3C/symbol%3E%3Csymbol id='c' overflow='visible'%3E%3Crect x='-3' y='2' width='6' height='24' rx='1' fill='%23f6efdf'/%3E%3Cpath d='M0 2V-4' stroke='%23d5c5a2' stroke-width='1.5'/%3E%3C/symbol%3E%3C/defs%3E%3Crect width='1600' height='1000' fill='url(%23v)'/%3E%3Cpath d='M0 0Q400 210 800 120Q1200 210 1600 0M200 0Q500 160 800 120M1400 0Q1100 160 800 120' fill='none' stroke='%23d9cba8' stroke-width='5'/%3E%3Cpath d='M0 300H1600M0 380H1600M0 460H1600M0 540H1600M0 620H1600M0 700H1600' stroke='%23e0d3b3' stroke-width='2'/%3E%3Cpath d='M345 640 455 640 620 1000 120 1000ZM745 610 855 610 980 1000 620 1000ZM1145 640 1255 640 1480 1000 980 1000Z' fill='url(%23s)'/%3E%3Cuse href='%23win' x='400' y='200'/%3E%3Cuse href='%23win' x='600' y='180'/%3E%3Cuse href='%23win' x='800' y='170'/%3E%3Cuse href='%23win' x='1000' y='180'/%3E%3Cuse href='%23win' x='1200' y='200'/%3E%3Cuse href='%23ban' x='500' y='190'/%3E%3Cuse href='%23ban' x='700' y='175'/%3E%3Cuse href='%23ban' x='900' y='175'/%3E%3Cuse href='%23ban' x='1100' y='190'/%3E%3Cuse href='%23ban' x='150' y='240'/%3E%3Cuse href='%23ban' x='1450' y='240'/%3E%3Cpath d='M0 720H1600V1000H0Z' fill='%23e4d6b6'/%3E%3Cpath d='M120 1000 690 735H730L420 1000ZM1480 1000 910 735H870L1180 1000Z' fill='%23dccaa6'/%3E%3Cpath d='M120 1000 690 735H730L420 1000M1480 1000 910 735H870L1180 1000' fill='none' stroke='%23d8c59f' stroke-width='3'/%3E%3Cpath d='M600 728H1000V742H600Z' fill='%23d8c59f'/%3E%3Cuse href='%23c' x='877' y='365'/%3E%3Cuse href='%23c' x='489' y='198'/%3E%3Cuse href='%23c' x='1460' y='309'/%3E%3Cuse href='%23c' x='461' y='432'/%3E%3Cuse href='%23c' x='838' y='73'/%3E%3Cuse href='%23c' x='1177' y='358'/%3E%3Cuse href='%23c' x='206' y='461'/%3E%3Cuse href='%23c' x='149' y='184'/%3E%3Cuse href='%23c' x='344' y='386'/%3E%3Cuse href='%23c' x='761' y='491'/%3E%3Cuse href='%23c' x='1231' y='150'/%3E%3Cuse href='%23c' x='346' y='468'/%3E%3Cuse href='%23c' x='196' y='375'/%3E%3Cuse href='%23c' x='938' y='211'/%3E%3Cuse href='%23c' x='93' y='497'/%3E%3Cuse href='%23c' x='1382' y='318'/%3E%3Cuse href='%23c' x='474' y='267'/%3E%3Cuse href='%23c' x='1406' y='176'/%3E%3Cuse href='%23c' x='676' y='478'/%3E%3Cuse href='%23c' x='798' y='333'/%3E%3Cuse href='%23c' x='67' y='108'/%3E%3Cuse href='%23c' x='188' y='301'/%3E%3Cuse href='%23c' x='565' y='212'/%3E%3Cuse href='%23c' x='98' y='293'/%3E%3Cuse href='%23c' x='285' y='277'/%3E%3Cuse href='%23c' x='1114' y='480'/%3E%3Crect width='1600' height='1000' fill='url(%23d)'/%3E%3C/svg%3E\") center bottom / cover no-repeat fixed, #e9dcbc"
 
@@ -1932,67 +2460,161 @@ Great Hall Eagle:
 # Danger leans crimson and warnings orange, apart from the yellow.
 Great Hall Badger:
   uix-theme: Great Hall Badger
-  uix-card: |
-    /* Cards: a gilt frame with corner brackets, a faint candle glow and stone courses. */
-    ha-card {
-      position: relative;
-      background-image:
-        radial-gradient(ellipse at 0% 0%, rgba(var(--gh-glow), .09), transparent 55%),
-        repeating-linear-gradient(0deg, rgba(var(--gh-ink), .025) 0 1px, transparent 1px 38px);
-      transition: box-shadow .25s ease, border-color .25s ease;
-    }
-    ha-card:hover {
-      border-color: rgba(var(--gh-gilt), .7);
-      box-shadow: 0 0 0 1px rgba(var(--gh-gilt), .15), 0 6px 26px rgba(var(--gh-glow), .16), var(--ha-card-box-shadow);
-    }
-    ha-card::after {
-      content: "";
-      position: absolute;
-      inset: 4px;
-      pointer-events: none;
-      z-index: 1;
-      opacity: .8;
-      --gh-bracket: linear-gradient(rgb(var(--gh-gilt)), rgb(var(--gh-gilt)));
-      background:
-        var(--gh-bracket) top left / 12px 2px no-repeat,
-        var(--gh-bracket) top left / 2px 12px no-repeat,
-        var(--gh-bracket) top right / 12px 2px no-repeat,
-        var(--gh-bracket) top right / 2px 12px no-repeat,
-        var(--gh-bracket) bottom left / 12px 2px no-repeat,
-        var(--gh-bracket) bottom left / 2px 12px no-repeat,
-        var(--gh-bracket) bottom right / 12px 2px no-repeat,
-        var(--gh-bracket) bottom right / 2px 12px no-repeat;
-    }
-    /* Card titles: small caps, a gilt rule, and a candle flicker. */
-    .card-header {
-      font-variant: small-caps;
-      letter-spacing: .09em;
-      color: var(--ha-card-header-color);
-      padding-bottom: 12px;
-      background: linear-gradient(90deg, rgba(var(--gh-gilt), .7), transparent 85%) 16px calc(100% - 4px) / calc(100% - 32px) 1px no-repeat;
-    }
-    @media (prefers-reduced-motion: no-preference) {
-      .card-header { animation: gh-flicker 5s ease-in-out infinite; }
-      @keyframes gh-flicker {
-        0%, 100% { text-shadow: 0 0 6px rgba(var(--gh-glow), .35); }
-        45% { text-shadow: 0 0 10px rgba(var(--gh-glow), .6); }
-        70% { text-shadow: 0 0 5px rgba(var(--gh-glow), .3); }
+  uix-card-yaml: |
+    ".": |
+      /* Cards: a thin gilt edge, a faint candle glow and stone courses. */
+      ha-card {
+        position: relative;
+        background-image:
+          radial-gradient(ellipse at 0% 0%, rgba(var(--gh-glow), .09), transparent 55%),
+          repeating-linear-gradient(0deg, rgba(var(--gh-ink), .025) 0 1px, transparent 1px 38px);
+        transition: box-shadow .25s ease, border-color .25s ease;
       }
-    }
-    /* No frame on heading rows ("Favorites", "Main Floor"), nor on a card
-       given the class gh-plain (uix: {class: gh-plain}). */
-    :host(hui-heading-card) ha-card,
-    ha-card[class*="heading"],
-    ha-card.gh-plain,
-    :host(.gh-plain) ha-card {
-      border: none !important;
-      box-shadow: none !important;
-      background: none !important;
-    }
-    :host(hui-heading-card) ha-card::after,
-    ha-card[class*="heading"]::after,
-    ha-card.gh-plain::after,
-    :host(.gh-plain) ha-card::after { display: none !important; }
+      ha-card:hover {
+        border-color: rgba(var(--gh-gilt), .7);
+        box-shadow: 0 0 0 1px rgba(var(--gh-gilt), .15), 0 6px 26px rgba(var(--gh-glow), .16), var(--ha-card-box-shadow);
+      }
+      /* Card titles: small caps, a gilt rule, and a candle flicker. */
+      .card-header {
+        font-variant: small-caps;
+        letter-spacing: .09em;
+        color: var(--ha-card-header-color);
+        padding-bottom: 12px;
+        background: linear-gradient(90deg, rgba(var(--gh-gilt), .7), transparent 85%) 16px calc(100% - 4px) / calc(100% - 32px) 1px no-repeat;
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        .card-header { animation: gh-flicker 5s ease-in-out infinite; }
+        @keyframes gh-flicker {
+          0%, 100% { text-shadow: 0 0 6px rgba(var(--gh-glow), .35); }
+          45% { text-shadow: 0 0 10px rgba(var(--gh-glow), .6); }
+          70% { text-shadow: 0 0 5px rgba(var(--gh-glow), .3); }
+        }
+      }
+      /* No frame on heading rows ("Favorites", "Main Floor"), nor on a card
+         given the class gh-plain (uix: {class: gh-plain}). */
+      :host(hui-heading-card) ha-card,
+      ha-card[class*="heading"],
+      ha-card.gh-plain,
+      :host(.gh-plain) ha-card {
+        border: none !important;
+        box-shadow: none !important;
+        background: none !important;
+      }
+      /* Tile cards. The tile marks itself .active when on, and its icon carries
+         data-domain and data-state, so each kind of tile gets its own magic. */
+
+      /* The name in small caps; the state beneath it in italic, like a note in ink. */
+      ha-tile-info {
+        font-variant: small-caps;
+        letter-spacing: .04em;
+        --ha-tile-info-secondary-color: var(--secondary-text-color);
+      }
+      ha-tile-info [slot="secondary"] {
+        font-variant: normal;
+        letter-spacing: normal;
+        font-style: italic;
+      }
+
+      /* The icon is a wax seal: hand-poured, a touch uneven. */
+      ha-tile-icon {
+        --tile-icon-border-radius: 47% 53% 50% 50% / 53% 47% 52% 48%;
+        --tile-icon-opacity: .22;
+        --tile-icon-hover-opacity: .38;
+        border-radius: 47% 53% 50% 50% / 53% 47% 52% 48%;
+        transition: filter .4s ease, box-shadow .4s ease, transform 180ms ease-in-out;
+      }
+      ha-tile-icon.image { border-radius: var(--ha-picture-border-radius, 6px); }
+      ha-card.active ha-tile-icon { --tile-icon-opacity: .3; }
+
+      /* A lit tile: the colour of what is on spreads from the seal like candlelight. */
+      ha-card.active {
+        background-image:
+          radial-gradient(circle at 34px 50%, color-mix(in srgb, var(--tile-color) 14%, transparent), transparent 70%),
+          radial-gradient(ellipse at 0% 0%, rgba(var(--gh-glow), .09), transparent 55%),
+          repeating-linear-gradient(0deg, rgba(var(--gh-ink), .025) 0 1px, transparent 1px 38px);
+      }
+
+      /* Lights that are on glow in their own colour, and flicker like a flame. */
+      ha-tile-icon[data-domain="light"][data-state="on"] {
+        filter: drop-shadow(0 0 6px color-mix(in srgb, var(--tile-color) 70%, transparent));
+      }
+
+      /* Wards: an armed alarm and a locked lock wear a shimmering ring. */
+      ha-tile-icon[data-domain="alarm_control_panel"][data-state^="armed"],
+      ha-tile-icon[data-domain="lock"][data-state="locked"] {
+        box-shadow: 0 0 0 2px color-mix(in srgb, var(--tile-color) 55%, transparent), 0 0 10px color-mix(in srgb, var(--tile-color) 45%, transparent);
+      }
+
+      /* Something left open: an amber ring, a ward that is down. */
+      ha-tile-icon[data-domain="lock"][data-state="unlocked"],
+      ha-tile-icon[data-domain="lock"][data-state="open"],
+      ha-tile-icon[data-domain="cover"][data-state="open"] {
+        box-shadow: 0 0 0 2px color-mix(in srgb, var(--warning-color) 60%, transparent);
+      }
+
+      /* The hearth: embers when heating, frost when cooling. */
+      ha-tile-icon[data-domain="climate"][data-state="heat"],
+      ha-tile-icon[data-domain="water_heater"]:not([data-state="off"]) {
+        filter: drop-shadow(0 0 6px color-mix(in srgb, var(--state-climate-heat-color) 70%, transparent));
+      }
+      ha-tile-icon[data-domain="climate"][data-state="cool"] {
+        filter: drop-shadow(0 0 6px color-mix(in srgb, var(--state-climate-cool-color) 70%, transparent));
+      }
+
+      /* Music playing: a soft halo. */
+      ha-tile-icon[data-domain="media_player"][data-state="playing"] {
+        filter: drop-shadow(0 0 5px color-mix(in srgb, var(--tile-color) 55%, transparent));
+      }
+
+      @media (prefers-reduced-motion: no-preference) {
+        ha-tile-icon[data-domain="light"][data-state="on"] { animation: gh-candle 4.2s ease-in-out infinite; }
+        ha-tile-icon[data-domain="climate"][data-state="heat"] { animation: gh-ember 3.4s ease-in-out infinite; }
+        ha-tile-icon[data-domain="alarm_control_panel"][data-state^="armed"],
+        ha-tile-icon[data-domain="lock"][data-state="locked"] { animation: gh-ward 5s ease-in-out infinite; }
+        @keyframes gh-candle {
+          0%, 100% { filter: drop-shadow(0 0 6px color-mix(in srgb, var(--tile-color) 70%, transparent)); }
+          40% { filter: drop-shadow(0 0 10px color-mix(in srgb, var(--tile-color) 85%, transparent)); }
+          70% { filter: drop-shadow(0 0 5px color-mix(in srgb, var(--tile-color) 60%, transparent)); }
+        }
+        @keyframes gh-ember {
+          0%, 100% { filter: drop-shadow(0 0 5px color-mix(in srgb, var(--state-climate-heat-color) 60%, transparent)); }
+          50% { filter: drop-shadow(0 0 10px color-mix(in srgb, var(--state-climate-heat-color) 85%, transparent)); }
+        }
+        @keyframes gh-ward {
+          0%, 100% { box-shadow: 0 0 0 2px color-mix(in srgb, var(--tile-color) 45%, transparent), 0 0 8px color-mix(in srgb, var(--tile-color) 30%, transparent); }
+          50% { box-shadow: 0 0 0 2px color-mix(in srgb, var(--tile-color) 75%, transparent), 0 0 16px color-mix(in srgb, var(--tile-color) 55%, transparent); }
+        }
+      }
+      /* Heading cards. A title is a ribbon banner in the house colour, notched at
+         both ends with gilt piping; a subtitle is small caps on a gilt rule. */
+      :host(hui-heading-card) .content.title {
+        flex: 0 1 auto;
+        padding: 3px 26px;
+        color: var(--gh-ribbon-text);
+        background:
+          linear-gradient(rgba(var(--gh-gilt), .8), rgba(var(--gh-gilt), .8)) top / 100% 1px no-repeat,
+          linear-gradient(rgba(var(--gh-gilt), .8), rgba(var(--gh-gilt), .8)) bottom / 100% 1px no-repeat,
+          linear-gradient(180deg, rgba(255, 255, 255, .06), transparent 50%, rgba(0, 0, 0, .14)),
+          var(--gh-ribbon);
+        clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 50%, 100% 100%, 0 100%, 12px 50%);
+        font-variant: small-caps;
+        letter-spacing: .08em;
+      }
+      :host(hui-heading-card) .content.title ha-icon { color: rgb(var(--gh-gilt)); }
+      :host(hui-heading-card) .content.subtitle {
+        font-variant: small-caps;
+        letter-spacing: .06em;
+        padding-bottom: 3px;
+        background: linear-gradient(90deg, rgba(var(--gh-gilt), .6), transparent) bottom / 100% 1px no-repeat;
+      }
+    "ha-tile-icon $": |
+      /* Inside the seal: a gilt rim, a little relief, light from above. */
+      .container {
+        box-shadow:
+          inset 0 0 0 1px rgba(var(--gh-gilt), .55),
+          inset 0 2px 3px rgba(255, 255, 255, .07),
+          inset 0 -3px 6px rgba(0, 0, 0, .3);
+      }
   uix-root: |
     /* The dashboard header: a candle-lit bar on a gilt rule, small-caps title. */
     .toolbar, .header {
@@ -2029,6 +2651,16 @@ Great Hall Badger:
       box-shadow: inset 3px 0 0 rgb(var(--gh-gilt)), inset 0 0 18px rgba(var(--gh-glow), .10);
     }
     .divider, .profile, .notifications-container { border-color: rgba(var(--gh-gilt), .3) !important; }
+    /* The house seal beside the title, while the sidebar is open. */
+    :host([expanded]) .title::before {
+      content: "";
+      display: inline-block;
+      width: 26px;
+      height: 26px;
+      margin-inline-end: 10px;
+      vertical-align: middle;
+      background: var(--gh-seal) center / contain no-repeat;
+    }
   uix-more-info: |
     /* Dialogs, more-info too: a gilt outline and a candle glow. */
     :host {
@@ -2038,6 +2670,15 @@ Great Hall Badger:
       --mdc-dialog-heading-ink-color: var(--ha-card-header-color);
       --dialog-box-shadow: 0 0 0 1px rgba(var(--gh-gilt), .4), 0 12px 48px rgba(0, 0, 0, .65), 0 0 60px rgba(var(--gh-glow), .10);
       --ha-dialog-box-shadow: var(--dialog-box-shadow);
+    }
+    /* More-info: the house seal pressed beside the name, set in small caps. */
+    .title {
+      padding-inline-start: 40px;
+      background: var(--gh-seal) left center / 32px 32px no-repeat;
+    }
+    .title .main {
+      font-variant: small-caps;
+      letter-spacing: .05em;
     }
   uix-dialog: |
     /* Dialogs, more-info too: a gilt outline and a candle glow. */
@@ -2050,15 +2691,50 @@ Great Hall Badger:
       --ha-dialog-box-shadow: var(--dialog-box-shadow);
     }
   uix-badge: |
-    /* Badges: a rounded plaque with gilt icons, no frame. */
+    /* Badges: a rounded plaque; its icon is a little wax seal in the colour of
+       the state, with a gilt glyph. */
     :host { --ha-badge-border-radius: 6px; border-radius: 6px; }
-    ha-badge, ha-heading-badge, .badge { --ha-badge-border-radius: 6px; border-radius: 6px !important; }
-    ha-state-icon, ha-icon { color: rgb(var(--gh-gilt)) !important; }
+    ha-badge, .badge { --ha-badge-border-radius: 6px; border-radius: 6px !important; }
+    ha-badge > [slot="icon"]:not(img) {
+      box-sizing: content-box;
+      padding: 5px;
+      margin-inline-start: -8px;
+      border-radius: 47% 53% 50% 50% / 53% 47% 52% 48%;
+      background: color-mix(in srgb, var(--badge-color, rgb(var(--gh-gilt))) 26%, var(--card-background-color));
+      box-shadow: inset 0 0 0 1px rgba(var(--gh-gilt), .5), inset 0 -2px 4px rgba(0, 0, 0, .25);
+      color: rgb(var(--gh-gilt)) !important;
+    }
   uix-heading-badge: |
-    /* Badges: a rounded plaque with gilt icons, no frame. */
-    :host { --ha-badge-border-radius: 6px; border-radius: 6px; }
-    ha-badge, ha-heading-badge, .badge { --ha-badge-border-radius: 6px; border-radius: 6px !important; }
-    ha-state-icon, ha-icon { color: rgb(var(--gh-gilt)) !important; }
+    /* Heading badges: the icon a tiny wax seal in the colour of the state. */
+    ha-heading-badge > [slot="icon"]:not(img) {
+      box-sizing: content-box;
+      padding: 3px;
+      border-radius: 47% 53% 50% 50% / 53% 47% 52% 48%;
+      background: color-mix(in srgb, var(--icon-color, rgb(var(--gh-gilt))) 24%, transparent);
+      box-shadow: inset 0 0 0 1px rgba(var(--gh-gilt), .45);
+    }
+  uix-toast: |
+    /* Notifications arrive as a letter: parchment, ink, a gilt edge, and a band
+       of the house's sealing wax down the side. The toast takes its colours from
+       these, so setting them on it is enough. */
+    ha-toast {
+      --ha-color-neutral-10: var(--gh-letter);
+      --ha-color-on-neutral-loud: var(--gh-letter-ink);
+      --ha-color-neutral-70: var(--gh-letter-ink-secondary);
+      --ha-border-radius-sm: 4px;
+      --wa-shadow-l: inset 5px 0 0 var(--gh-wax), 0 0 0 1px rgba(var(--gh-gilt), .6), 0 10px 30px rgba(0, 0, 0, .45);
+      font-family: var(--ha-font-family-body);
+    }
+  uix-grid-section: |
+    /* Sections: each is an alcove in the hall wall, arched at the top: deeper
+       than the stone around it by night, lit by the windows by day. Not while
+       editing the dashboard. */
+    .container:not(.edit-mode) {
+      padding: 26px 12px 12px;
+      border-radius: 50% 50% 6px 6px / 36px 36px 6px 6px;
+      background: linear-gradient(180deg, rgba(var(--gh-ink), .03), transparent 40%), rgba(var(--gh-alcove), var(--gh-alcove-alpha));
+      box-shadow: inset 0 0 0 1px rgba(var(--gh-gilt), .18), inset 0 10px 22px rgba(var(--gh-alcove-shade), var(--gh-alcove-shade-alpha));
+    }
   modes:
     dark:
       # The hall: page, cards and text.
@@ -2121,10 +2797,10 @@ Great Hall Badger:
       ha-color-neutral-80: "#e4ddd5"
       ha-color-neutral-90: "#f5eee7"
       ha-color-neutral-95: "#fcf6ef"
-      ha-color-fill-neutral-loud-resting: "#c6bcb0"
-      ha-color-fill-neutral-loud-hover: "#d6ccc0"
-      ha-color-fill-neutral-loud-active: "#c6bcb0"
-      ha-color-on-neutral-loud: "#14110f"
+      ha-color-fill-neutral-loud-resting: "#6b6157"
+      ha-color-fill-neutral-loud-hover: "#5d5349"
+      ha-color-fill-neutral-loud-active: "#6b6157"
+      ha-color-on-neutral-loud: "#efe3c8"
       ha-color-fill-neutral-quiet-resting: "#17130f"
       ha-color-fill-neutral-quiet-hover: "#2d2822"
       ha-color-fill-neutral-quiet-active: "#17130f"
@@ -2308,6 +2984,20 @@ Great Hall Badger:
       gh-gilt: "224,168,0"
       gh-glow: "255,210,90"
       gh-ink: "255,255,255"
+      # For the uix styles: the ribbon of a heading, the alcove of a section
+      # and the shade at the top of its arch (r,g,b and how much), the letter a notification arrives on, the
+      # house's sealing wax, and its seal.
+      gh-ribbon: "#4a3800"
+      gh-ribbon-text: "#efe3c8"
+      gh-alcove: "0,0,0"
+      gh-alcove-alpha: "0.28"
+      gh-alcove-shade: "0,0,0"
+      gh-alcove-shade-alpha: "0.28"
+      gh-letter: "#f4ead0"
+      gh-letter-ink: "#2b2118"
+      gh-letter-ink-secondary: "#5e4d38"
+      gh-wax: "#ad8602"
+      gh-seal: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-40 -40 80 80'%3E%3Cpath d='M0-37C9-37 13-31 21-30S35-22 34-13 38 2 35 9 33 24 24 30 11 37 1 36-11 38-20 32-33 26-35 16-39 4-35-6-37-20-27-27-17-36-9-36 0-37Z' fill='%23ad8602'/%3E%3Ccircle r='25' fill='none' stroke='%23745901' stroke-width='3'/%3E%3Ccircle r='22' fill='none' stroke='%23e0a800' stroke-opacity='.55' stroke-width='1'/%3E%3Cg transform='scale(.62)' fill='%23e0a800' color='%23e0a800'%3E%3Cpath d='M-26-18-18-26 26 18 18 26Z'/%3E%3Ccircle cx='-12' cy='12' r='7'/%3E%3Ccircle cx='12' cy='-12' r='7'/%3E%3C/g%3E%3C/svg%3E\")"
       # The hall at night behind the dashboard: lancet windows under a
       # ribbed vault, house banners, floating candles over the long tables.
       lovelace-background: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 1000' preserveAspectRatio='xMidYMax slice'%3E%3Cdefs%3E%3ClinearGradient id='v' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%230b0908'/%3E%3Cstop offset='1' stop-color='%2317130f'/%3E%3C/linearGradient%3E%3ClinearGradient id='w' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%231c2633'/%3E%3Cstop offset='1' stop-color='%23121418'/%3E%3C/linearGradient%3E%3CradialGradient id='g'%3E%3Cstop offset='0' stop-color='%23ffd25a' stop-opacity='.08'/%3E%3Cstop offset='1' stop-color='%23ffd25a' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='d' cx='.5' cy='.35' r='.75'%3E%3Cstop offset='.55' stop-color='%2314110f' stop-opacity='0'/%3E%3Cstop offset='1' stop-color='%2314110f' stop-opacity='.85'/%3E%3C/radialGradient%3E%3Csymbol id='win' overflow='visible'%3E%3Cpath d='M-55 440V120Q-55 40 0 0Q55 40 55 120V440Z' fill='url(%23w)' stroke='%232c2620' stroke-width='6'/%3E%3Cpath d='M0 30V440M-55 250H55' stroke='%232c2620' stroke-width='4' fill='none'/%3E%3Ccircle cy='95' r='20' fill='none' stroke='%232c2620' stroke-width='4'/%3E%3C/symbol%3E%3Csymbol id='ban' overflow='visible'%3E%3Cpath d='M-30 0H30V190L0 165-30 190Z' fill='%233f2f01' stroke='%23402f01' stroke-width='3'/%3E%3Cpath d='M-30 0H30V18H-30Z' fill='%23352701'/%3E%3Cg transform='translate(0 85) scale(.75)' fill='%23402f01' color='%23402f01'%3E%3Cpath d='M-26-18-18-26 26 18 18 26Z'/%3E%3Ccircle cx='-12' cy='12' r='7'/%3E%3Ccircle cx='12' cy='-12' r='7'/%3E%3C/g%3E%3C/symbol%3E%3Csymbol id='c' overflow='visible'%3E%3Ccircle r='26' fill='url(%23g)'/%3E%3Crect x='-3' y='2' width='6' height='24' rx='1' fill='%23393125'/%3E%3Cellipse class='spark' cy='-3' rx='2.5' ry='5' fill='%23ffcf7a'/%3E%3C/symbol%3E%3C/defs%3E%3Crect width='1600' height='1000' fill='url(%23v)'/%3E%3Cpath d='M0 0Q400 210 800 120Q1200 210 1600 0M200 0Q500 160 800 120M1400 0Q1100 160 800 120' fill='none' stroke='%232a231c' stroke-width='5'/%3E%3Cpath d='M0 300H1600M0 380H1600M0 460H1600M0 540H1600M0 620H1600M0 700H1600' stroke='%231f1914' stroke-width='2'/%3E%3Cuse href='%23win' x='400' y='200'/%3E%3Cuse href='%23win' x='600' y='180'/%3E%3Cuse href='%23win' x='800' y='170'/%3E%3Cuse href='%23win' x='1000' y='180'/%3E%3Cuse href='%23win' x='1200' y='200'/%3E%3Cuse href='%23ban' x='500' y='190'/%3E%3Cuse href='%23ban' x='700' y='175'/%3E%3Cuse href='%23ban' x='900' y='175'/%3E%3Cuse href='%23ban' x='1100' y='190'/%3E%3Cuse href='%23ban' x='150' y='240'/%3E%3Cuse href='%23ban' x='1450' y='240'/%3E%3Cpath d='M0 720H1600V1000H0Z' fill='%23100d0b'/%3E%3Cpath d='M120 1000 690 735H730L420 1000ZM1480 1000 910 735H870L1180 1000Z' fill='%23241b14'/%3E%3Cpath d='M120 1000 690 735H730L420 1000M1480 1000 910 735H870L1180 1000' fill='none' stroke='%2333271c' stroke-width='3'/%3E%3Cpath d='M600 728H1000V742H600Z' fill='%2333271c'/%3E%3Cuse href='%23c' x='877' y='365'/%3E%3Cuse href='%23c' x='489' y='198'/%3E%3Cuse href='%23c' x='1460' y='309'/%3E%3Cuse href='%23c' x='461' y='432'/%3E%3Cuse href='%23c' x='838' y='73'/%3E%3Cuse href='%23c' x='1177' y='358'/%3E%3Cuse href='%23c' x='206' y='461'/%3E%3Cuse href='%23c' x='149' y='184'/%3E%3Cuse href='%23c' x='344' y='386'/%3E%3Cuse href='%23c' x='761' y='491'/%3E%3Cuse href='%23c' x='1231' y='150'/%3E%3Cuse href='%23c' x='346' y='468'/%3E%3Cuse href='%23c' x='196' y='375'/%3E%3Cuse href='%23c' x='938' y='211'/%3E%3Cuse href='%23c' x='93' y='497'/%3E%3Cuse href='%23c' x='1382' y='318'/%3E%3Cuse href='%23c' x='474' y='267'/%3E%3Cuse href='%23c' x='1406' y='176'/%3E%3Cuse href='%23c' x='676' y='478'/%3E%3Cuse href='%23c' x='798' y='333'/%3E%3Cuse href='%23c' x='67' y='108'/%3E%3Cuse href='%23c' x='188' y='301'/%3E%3Cuse href='%23c' x='565' y='212'/%3E%3Cuse href='%23c' x='98' y='293'/%3E%3Cuse href='%23c' x='285' y='277'/%3E%3Cuse href='%23c' x='1114' y='480'/%3E%3Crect width='1600' height='1000' fill='url(%23d)'/%3E%3C/svg%3E\") center bottom / cover no-repeat fixed, #14110f"
@@ -2559,5 +3249,19 @@ Great Hall Badger:
       gh-gilt: "176,127,0"
       gh-glow: "230,170,40"
       gh-ink: "90,60,20"
+      # For the uix styles: the ribbon of a heading, the alcove of a section
+      # and the shade at the top of its arch (r,g,b and how much), the letter a notification arrives on, the
+      # house's sealing wax, and its seal.
+      gh-ribbon: "#ffeec5"
+      gh-ribbon-text: "#2b2118"
+      gh-alcove: "255,251,240"
+      gh-alcove-alpha: "0.4"
+      gh-alcove-shade: "90,60,20"
+      gh-alcove-shade-alpha: "0.1"
+      gh-letter: "#f4ead0"
+      gh-letter-ink: "#2b2118"
+      gh-letter-ink-secondary: "#5e4d38"
+      gh-wax: "#ad8602"
+      gh-seal: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-40 -40 80 80'%3E%3Cpath d='M0-37C9-37 13-31 21-30S35-22 34-13 38 2 35 9 33 24 24 30 11 37 1 36-11 38-20 32-33 26-35 16-39 4-35-6-37-20-27-27-17-36-9-36 0-37Z' fill='%23ad8602'/%3E%3Ccircle r='25' fill='none' stroke='%23745901' stroke-width='3'/%3E%3Ccircle r='22' fill='none' stroke='%23e0a800' stroke-opacity='.55' stroke-width='1'/%3E%3Cg transform='scale(.62)' fill='%23e0a800' color='%23e0a800'%3E%3Cpath d='M-26-18-18-26 26 18 18 26Z'/%3E%3Ccircle cx='-12' cy='12' r='7'/%3E%3Ccircle cx='12' cy='-12' r='7'/%3E%3C/g%3E%3C/svg%3E\")"
       # The hall by day: the same hall in sunlight and parchment.
       lovelace-background: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 1000' preserveAspectRatio='xMidYMax slice'%3E%3Cdefs%3E%3ClinearGradient id='v' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23f5eedb'/%3E%3Cstop offset='1' stop-color='%23ebdfc2'/%3E%3C/linearGradient%3E%3ClinearGradient id='w' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23fffaf0'/%3E%3Cstop offset='1' stop-color='%23f6eedb'/%3E%3C/linearGradient%3E%3ClinearGradient id='s' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23fffdf6' stop-opacity='.55'/%3E%3Cstop offset='1' stop-color='%23fffdf6' stop-opacity='0'/%3E%3C/linearGradient%3E%3CradialGradient id='d' cx='.5' cy='.35' r='.75'%3E%3Cstop offset='.55' stop-color='%23e9dcbc' stop-opacity='0'/%3E%3Cstop offset='1' stop-color='%23e9dcbc' stop-opacity='.7'/%3E%3C/radialGradient%3E%3Csymbol id='win' overflow='visible'%3E%3Cpath d='M-55 440V120Q-55 40 0 0Q55 40 55 120V440Z' fill='url(%23w)' stroke='%23d4c5a2' stroke-width='6'/%3E%3Cpath d='M0 30V440M-55 250H55' stroke='%23d4c5a2' stroke-width='4' fill='none'/%3E%3Ccircle cy='95' r='20' fill='none' stroke='%23d4c5a2' stroke-width='4'/%3E%3C/symbol%3E%3Csymbol id='ban' overflow='visible'%3E%3Cpath d='M-30 0H30V190L0 165-30 190Z' fill='%23ffeec5' stroke='%23ddc589' stroke-width='3'/%3E%3Cpath d='M-30 0H30V18H-30Z' fill='%23feda83'/%3E%3Cg transform='translate(0 85) scale(.75)' fill='%23ddc589' color='%23ddc589'%3E%3Cpath d='M-26-18-18-26 26 18 18 26Z'/%3E%3Ccircle cx='-12' cy='12' r='7'/%3E%3Ccircle cx='12' cy='-12' r='7'/%3E%3C/g%3E%3C/symbol%3E%3Csymbol id='c' overflow='visible'%3E%3Crect x='-3' y='2' width='6' height='24' rx='1' fill='%23f6efdf'/%3E%3Cpath d='M0 2V-4' stroke='%23d5c5a2' stroke-width='1.5'/%3E%3C/symbol%3E%3C/defs%3E%3Crect width='1600' height='1000' fill='url(%23v)'/%3E%3Cpath d='M0 0Q400 210 800 120Q1200 210 1600 0M200 0Q500 160 800 120M1400 0Q1100 160 800 120' fill='none' stroke='%23d9cba8' stroke-width='5'/%3E%3Cpath d='M0 300H1600M0 380H1600M0 460H1600M0 540H1600M0 620H1600M0 700H1600' stroke='%23e0d3b3' stroke-width='2'/%3E%3Cpath d='M345 640 455 640 620 1000 120 1000ZM745 610 855 610 980 1000 620 1000ZM1145 640 1255 640 1480 1000 980 1000Z' fill='url(%23s)'/%3E%3Cuse href='%23win' x='400' y='200'/%3E%3Cuse href='%23win' x='600' y='180'/%3E%3Cuse href='%23win' x='800' y='170'/%3E%3Cuse href='%23win' x='1000' y='180'/%3E%3Cuse href='%23win' x='1200' y='200'/%3E%3Cuse href='%23ban' x='500' y='190'/%3E%3Cuse href='%23ban' x='700' y='175'/%3E%3Cuse href='%23ban' x='900' y='175'/%3E%3Cuse href='%23ban' x='1100' y='190'/%3E%3Cuse href='%23ban' x='150' y='240'/%3E%3Cuse href='%23ban' x='1450' y='240'/%3E%3Cpath d='M0 720H1600V1000H0Z' fill='%23e4d6b6'/%3E%3Cpath d='M120 1000 690 735H730L420 1000ZM1480 1000 910 735H870L1180 1000Z' fill='%23dccaa6'/%3E%3Cpath d='M120 1000 690 735H730L420 1000M1480 1000 910 735H870L1180 1000' fill='none' stroke='%23d8c59f' stroke-width='3'/%3E%3Cpath d='M600 728H1000V742H600Z' fill='%23d8c59f'/%3E%3Cuse href='%23c' x='877' y='365'/%3E%3Cuse href='%23c' x='489' y='198'/%3E%3Cuse href='%23c' x='1460' y='309'/%3E%3Cuse href='%23c' x='461' y='432'/%3E%3Cuse href='%23c' x='838' y='73'/%3E%3Cuse href='%23c' x='1177' y='358'/%3E%3Cuse href='%23c' x='206' y='461'/%3E%3Cuse href='%23c' x='149' y='184'/%3E%3Cuse href='%23c' x='344' y='386'/%3E%3Cuse href='%23c' x='761' y='491'/%3E%3Cuse href='%23c' x='1231' y='150'/%3E%3Cuse href='%23c' x='346' y='468'/%3E%3Cuse href='%23c' x='196' y='375'/%3E%3Cuse href='%23c' x='938' y='211'/%3E%3Cuse href='%23c' x='93' y='497'/%3E%3Cuse href='%23c' x='1382' y='318'/%3E%3Cuse href='%23c' x='474' y='267'/%3E%3Cuse href='%23c' x='1406' y='176'/%3E%3Cuse href='%23c' x='676' y='478'/%3E%3Cuse href='%23c' x='798' y='333'/%3E%3Cuse href='%23c' x='67' y='108'/%3E%3Cuse href='%23c' x='188' y='301'/%3E%3Cuse href='%23c' x='565' y='212'/%3E%3Cuse href='%23c' x='98' y='293'/%3E%3Cuse href='%23c' x='285' y='277'/%3E%3Cuse href='%23c' x='1114' y='480'/%3E%3Crect width='1600' height='1000' fill='url(%23d)'/%3E%3C/svg%3E\") center bottom / cover no-repeat fixed, #e9dcbc"

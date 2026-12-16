@@ -1,0 +1,22 @@
+/* Heading cards. A title is a ribbon banner in the house colour, notched at
+   both ends with gilt piping; a subtitle is small caps on a gilt rule. */
+:host(hui-heading-card) .content.title {
+  flex: 0 1 auto;
+  padding: 3px 26px;
+  color: var(--gh-ribbon-text);
+  background:
+    linear-gradient(rgba(var(--gh-gilt), .8), rgba(var(--gh-gilt), .8)) top / 100% 1px no-repeat,
+    linear-gradient(rgba(var(--gh-gilt), .8), rgba(var(--gh-gilt), .8)) bottom / 100% 1px no-repeat,
+    linear-gradient(180deg, rgba(255, 255, 255, .06), transparent 50%, rgba(0, 0, 0, .14)),
+    var(--gh-ribbon);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 50%, 100% 100%, 0 100%, 12px 50%);
+  font-variant: small-caps;
+  letter-spacing: .08em;
+}
+:host(hui-heading-card) .content.title ha-icon { color: rgb(var(--gh-gilt)); }
+:host(hui-heading-card) .content.subtitle {
+  font-variant: small-caps;
+  letter-spacing: .06em;
+  padding-bottom: 3px;
+  background: linear-gradient(90deg, rgba(var(--gh-gilt), .6), transparent) bottom / 100% 1px no-repeat;
+}

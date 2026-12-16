@@ -50,14 +50,20 @@ _HA_PRIMARY = (
 STEP_LIGHTNESS = dict(zip(STEPS, (to_oklab(c)[0] for c in _HA_PRIMARY), strict=True))
 
 # Which uix style goes in which theme key.
+# The card style reaches into the tile icon's own shadow root, so it is
+# written as `uix-card-yaml`: `.` is the card, `ha-tile-icon $` inside the
+# icon. uix reads `uix-card-yaml` in place of `uix-card`.
+UIX_CARD = {".": ("card.css", "tile.css", "heading.css"), "ha-tile-icon $": ("tile-icon.css",)}
+
 UIX = {
-    "uix-card": "card.css",
-    "uix-root": "root.css",
-    "uix-sidebar": "sidebar.css",
-    "uix-more-info": "dialog.css",
-    "uix-dialog": "dialog.css",
-    "uix-badge": "badge.css",
-    "uix-heading-badge": "badge.css",
+    "uix-root": ("root.css",),
+    "uix-sidebar": ("sidebar.css",),
+    "uix-more-info": ("dialog.css", "more-info.css"),
+    "uix-dialog": ("dialog.css",),
+    "uix-badge": ("badge.css",),
+    "uix-heading-badge": ("heading-badge.css",),
+    "uix-toast": ("toast.css",),
+    "uix-grid-section": ("section.css",),
 }
 
 FONT = "Georgia, 'Palatino Linotype', 'Book Antiqua', serif"
@@ -214,7 +220,9 @@ def build_mode(house: House, mode: str) -> tuple[Mode, dict[str, str]]:
     primary_on = HALL["dark"]["page"] if house.name.endswith("Badger") else on_fill
     scales = {}
     scales |= family("primary", (house.primary_hue, house.primary_chroma), mode, primary_on, backgrounds)
-    scales |= family("neutral", (hall["stone_hue"], 0.02 if dark else 0.035), mode, on_fill, backgrounds)
+    # Neutral loud text is light in both modes, as in Home Assistant's own
+    # theme: the frontend also lays it on neutral-10, the toast.
+    scales |= family("neutral", (hall["stone_hue"], 0.02 if dark else 0.035), mode, text if dark else on_fill, backgrounds)
     scales |= family("red", (status["danger"], 0.19), mode, on_fill, backgrounds)
     scales |= family("orange", (status["warning"], 0.16), mode, on_fill, backgrounds)
     scales |= family("green", (status["success"], 0.14), mode, on_fill, backgrounds)
@@ -356,6 +364,27 @@ def build_mode(house: House, mode: str) -> tuple[Mode, dict[str, str]]:
     )
 
     primary_scale = scale(house.primary_hue, house.primary_chroma)
+    ribbon = reaching(primary_scale["20" if dark else "90"], text, TEXT + 0.6)
+    light = HALL["light"]
+    letter_ink_secondary = readable(light["text-secondary"], [light["card"]], TEXT)
+    m.group(
+        "For the uix styles: the ribbon of a heading, the alcove of a section\n"
+        "and the shade at the top of its arch (r,g,b and how much), the letter a notification arrives on, the\n"
+        "house's sealing wax, and its seal.",
+        {
+            "gh-ribbon": ribbon,
+            "gh-ribbon-text": text,
+            "gh-alcove": "0,0,0" if dark else "255,251,240",
+            "gh-alcove-alpha": "0.28" if dark else "0.4",
+            "gh-alcove-shade": "0,0,0" if dark else "90,60,20",
+            "gh-alcove-shade-alpha": "0.28" if dark else "0.1",
+            "gh-letter": light["card"],
+            "gh-letter-ink": light["text"],
+            "gh-letter-ink-secondary": letter_ink_secondary,
+            "gh-wax": primary_scale["40"],
+            "gh-seal": data_uri(seal(house, mode)),
+        },
+    )
     if dark:
         art = {
             "page": page,
@@ -420,6 +449,27 @@ def _candles() -> str:
 CANDLES = _candles()
 
 
+# A blob of wax, poured a little unevenly, and the ring the seal leaves.
+_WAX = (
+    "M0-37C9-37 13-31 21-30S35-22 34-13 38 2 35 9 33 24 24 30 11 37 1 36-11 38-20 32"
+    "-33 26-35 16-39 4-35-6-37-20-27-27-17-36-9-36 0-37Z"
+)
+
+
+def seal(house: House, mode: str) -> str:
+    """Return the house seal: its charge in gold, pressed into its wax."""
+    steps = scale(house.primary_hue, house.primary_chroma)
+    wax, rim = steps["40"], steps["30"]
+    gold = triplet_hex(house.gilt["dark"])
+    return (
+        "<svg xmlns='http://www.w3.org/2000/svg' viewBox='-40 -40 80 80'>"
+        f"<path d='{_WAX}' fill='{wax}'/>"
+        f"<circle r='25' fill='none' stroke='{rim}' stroke-width='3'/>"
+        f"<circle r='22' fill='none' stroke='{gold}' stroke-opacity='.55' stroke-width='1'/>"
+        f"<g transform='scale(.62)' fill='{gold}' color='{gold}'>{house.charge}</g></svg>"
+    )
+
+
 def scene(mode: str, house: House, art: dict[str, str]) -> str:
     """Return the scene for a house and mode, as SVG."""
     template = Template((TOOLS / "art" / f"hall-{'night' if mode == 'dark' else 'day'}.svg").read_text())
@@ -433,6 +483,16 @@ def data_uri(svg: str) -> str:
                        ('"', "%22"), ("{", "%7B"), ("}", "%7D")):  # fmt: skip
         svg = svg.replace(char, code)
     return f'url("data:image/svg+xml,{svg}")'
+
+
+def card_yaml() -> str:
+    """Return the card style as uix YAML: each target with its CSS as a block."""
+    lines = []
+    for target, names in UIX_CARD.items():
+        css = "\n".join((TOOLS / "uix" / name).read_text().rstrip() for name in names)
+        lines.append(f"{json.dumps(target)}: |")
+        lines += [f"  {line}".rstrip() for line in css.splitlines()]
+    return "\n".join(lines) + "\n"
 
 
 def _comment(text: str, indent: str) -> list[str]:
@@ -456,7 +516,7 @@ HEADER = """\
 #   frontend:
 #     themes: !include_dir_merge_named themes
 # Colours, type, card edges and the hall behind the dashboard work on their
-# own. The castle styling (corner brackets, sidebar, header, dialogs) also
+# own. The castle styling (card glow, tiles, sidebar, header, dialogs) also
 # needs UI eXtension (uix) from HACS.
 #
 # Every bit of text reads at level AA, 4.5:1 or more, on every background
@@ -466,7 +526,11 @@ HEADER = """\
 
 def render() -> str:
     """Return the whole theme file."""
-    uix = {key: (TOOLS / "uix" / name).read_text() for key, name in UIX.items()}
+    uix = {"uix-card-yaml": card_yaml()}
+    uix |= {
+        key: "\n".join((TOOLS / "uix" / name).read_text().rstrip() for name in names) + "\n"
+        for key, names in UIX.items()
+    }
     lines = HEADER.splitlines()
     for house in HOUSES:
         lines.append("")

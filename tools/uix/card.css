@@ -1,4 +1,4 @@
-/* Cards: a gilt frame with corner brackets, a faint candle glow and stone courses. */
+/* Cards: a thin gilt edge, a faint candle glow and stone courses. */
 ha-card {
   position: relative;
   background-image:
@@ -9,24 +9,6 @@ ha-card {
 ha-card:hover {
   border-color: rgba(var(--gh-gilt), .7);
   box-shadow: 0 0 0 1px rgba(var(--gh-gilt), .15), 0 6px 26px rgba(var(--gh-glow), .16), var(--ha-card-box-shadow);
-}
-ha-card::after {
-  content: "";
-  position: absolute;
-  inset: 4px;
-  pointer-events: none;
-  z-index: 1;
-  opacity: .8;
-  --gh-bracket: linear-gradient(rgb(var(--gh-gilt)), rgb(var(--gh-gilt)));
-  background:
-    var(--gh-bracket) top left / 12px 2px no-repeat,
-    var(--gh-bracket) top left / 2px 12px no-repeat,
-    var(--gh-bracket) top right / 12px 2px no-repeat,
-    var(--gh-bracket) top right / 2px 12px no-repeat,
-    var(--gh-bracket) bottom left / 12px 2px no-repeat,
-    var(--gh-bracket) bottom left / 2px 12px no-repeat,
-    var(--gh-bracket) bottom right / 12px 2px no-repeat,
-    var(--gh-bracket) bottom right / 2px 12px no-repeat;
 }
 /* Card titles: small caps, a gilt rule, and a candle flicker. */
 .card-header {
@@ -54,7 +36,3 @@ ha-card.gh-plain,
   box-shadow: none !important;
   background: none !important;
 }
-:host(hui-heading-card) ha-card::after,
-ha-card[class*="heading"]::after,
-ha-card.gh-plain::after,
-:host(.gh-plain) ha-card::after { display: none !important; }

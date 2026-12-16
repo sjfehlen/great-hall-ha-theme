@@ -1,0 +1,11 @@
+/* Notifications arrive as a letter: parchment, ink, a gilt edge, and a band
+   of the house's sealing wax down the side. The toast takes its colours from
+   these, so setting them on it is enough. */
+ha-toast {
+  --ha-color-neutral-10: var(--gh-letter);
+  --ha-color-on-neutral-loud: var(--gh-letter-ink);
+  --ha-color-neutral-70: var(--gh-letter-ink-secondary);
+  --ha-border-radius-sm: 4px;
+  --wa-shadow-l: inset 5px 0 0 var(--gh-wax), 0 0 0 1px rgba(var(--gh-gilt), .6), 0 10px 30px rgba(0, 0, 0, .45);
+  font-family: var(--ha-font-family-body);
+}

@@ -1,0 +1,8 @@
+/* Heading badges: the icon a tiny wax seal in the colour of the state. */
+ha-heading-badge > [slot="icon"]:not(img) {
+  box-sizing: content-box;
+  padding: 3px;
+  border-radius: 47% 53% 50% 50% / 53% 47% 52% 48%;
+  background: color-mix(in srgb, var(--icon-color, rgb(var(--gh-gilt))) 24%, transparent);
+  box-shadow: inset 0 0 0 1px rgba(var(--gh-gilt), .45);
+}

@@ -100,9 +100,14 @@ def test_uix_not_card_mod(themes: dict) -> None:
     for name, theme in themes.items():
         assert theme["uix-theme"] == name
         assert not [k for k in theme if k.startswith("card-mod")]
-        for key in ("uix-card", "uix-root", "uix-sidebar", "uix-more-info", "uix-dialog"):
-            css = theme[key]
-            assert css.count("{") == css.count("}"), (name, key)
+        assert "uix-card" not in theme, "uix-card-yaml replaces it; uix ignores one beside the other"
+        card = yaml.safe_load(theme["uix-card-yaml"])
+        assert set(card) == {".", "ha-tile-icon $"}, name
+        styles = [*card.values()]
+        styles += [theme[k] for k in ("uix-root", "uix-sidebar", "uix-more-info", "uix-dialog",
+                                      "uix-badge", "uix-heading-badge", "uix-toast", "uix-grid-section")]  # fmt: skip
+        for css in styles:
+            assert css.count("{") == css.count("}"), name
 
 
 def test_no_legacy_variables(themes: dict) -> None:
@@ -303,3 +308,100 @@ def test_scenes_stay_light(themes: dict) -> None:
     for theme in themes.values():
         for mode in theme["modes"].values():
             assert len(mode["lovelace-background"]) < 9000
+
+
+# The wash a lit tile spreads from its seal, and how much of the tile's
+# colour it mixes in (tools/uix/tile.css).
+_TILE_WASH = 0.14
+_TILE_WASH_RE = re.compile(r"var\(--tile-color\) (\d+)%, transparent\), transparent 70%")
+
+
+def test_tile_wash_is_what_is_tested(themes: dict) -> None:
+    """The wash in the style is the strength the next test checks."""
+    card = yaml.safe_load(themes[HOUSES[0]]["uix-card-yaml"])["."]
+    assert [int(m) / 100 for m in _TILE_WASH_RE.findall(card)] == [_TILE_WASH]
+
+
+@pytest.mark.parametrize("house", HOUSES)
+@pytest.mark.parametrize("mode", MODES)
+def test_text_reads_on_a_lit_tile(themes: dict, house: str, mode: str) -> None:
+    """A lit tile's name and state read over the wash, whatever colour is on.
+
+    A light can be any colour, so the full-strength primaries and white are
+    tried along with the theme's own state colours.
+    """
+    c = _colours(themes, house, mode)
+    tile_colours = {
+        "#ffffff", "#ff0000", "#00ff00", "#0000ff", "#ffff00", "#00ffff", "#ff00ff", "#000000",
+        *(v for k, v in _hex(c, *c).items() if k.startswith("state-") or k in ("primary-color", "accent-color")),
+    }  # fmt: skip
+    too_low = [
+        f"{text} on {tile}: {ratio:.2f}"
+        for tile in sorted(tile_colours)
+        for text in ("primary-text-color", "secondary-text-color")
+        if (ratio := contrast(c[text], blend(tile, c["card-background-color"], _TILE_WASH))) < AA_TEXT
+    ]
+    assert not too_low
+
+
+@pytest.mark.parametrize("house", HOUSES)
+@pytest.mark.parametrize("mode", MODES)
+def test_toast_reads_without_uix(themes: dict, house: str, mode: str) -> None:
+    """The frontend paints a toast in neutral-10, its text in on-neutral-loud and neutral-70."""
+    c = _colours(themes, house, mode)
+    toast = c["ha-color-neutral-10"]
+    assert contrast(c["ha-color-on-neutral-loud"], toast) >= AA_TEXT
+    assert contrast(c["ha-color-neutral-70"], toast) >= AA_TEXT
+
+
+@pytest.mark.parametrize("house", HOUSES)
+@pytest.mark.parametrize("mode", MODES)
+def test_heading_ribbon_reads(themes: dict, house: str, mode: str) -> None:
+    """A heading's text reads on its ribbon, under the sheen and the shade laid over it."""
+    c = _colours(themes, house, mode)
+    ribbon = c["gh-ribbon"]
+    for shown in (ribbon, blend("#ffffff", ribbon, 0.06), blend("#000000", ribbon, 0.14)):
+        assert contrast(c["gh-ribbon-text"], shown) >= AA_TEXT, shown
+
+
+@pytest.mark.parametrize("house", HOUSES)
+@pytest.mark.parametrize("mode", MODES)
+def test_letter_reads(themes: dict, house: str, mode: str) -> None:
+    """A notification's text and its second line read on the letter."""
+    c = _colours(themes, house, mode)
+    for ink in ("gh-letter-ink", "gh-letter-ink-secondary"):
+        assert contrast(c[ink], c["gh-letter"]) >= AA_TEXT, ink
+
+
+@pytest.mark.parametrize("house", HOUSES)
+@pytest.mark.parametrize("mode", MODES)
+def test_text_reads_in_an_alcove(themes: dict, house: str, mode: str) -> None:
+    """A section's heading reads in its alcove, over every colour of the hall.
+
+    Where it is deepest, the shade at the top of the arch is laid over its fill.
+    """
+    c = _colours(themes, house, mode)
+
+    def rgb(name: str) -> str:
+        return "#" + "".join(f"{int(v):02x}" for v in c[name].split(","))
+
+    tint, alpha = rgb("gh-alcove"), float(c["gh-alcove-alpha"])
+    shade, shade_alpha = rgb("gh-alcove-shade"), float(c["gh-alcove-shade-alpha"])
+    solids = {colour for colour, opacity, spark in _painted(_scene(c)) if opacity >= 1 and not spark}
+    too_low = []
+    for under in sorted(solids | {c["primary-background-color"]}):
+        once = blend(tint, under, alpha)
+        for shown in (once, blend(shade, once, shade_alpha)):
+            for text in ("primary-text-color", "secondary-text-color"):
+                if (ratio := contrast(c[text], shown)) < AA_TEXT:
+                    too_low.append(f"{text} on {shown}: {ratio:.2f}")
+    assert not sorted(set(too_low))
+
+
+def test_seals_are_pictures(themes: dict) -> None:
+    """Every house seal is an SVG that parses."""
+    for theme in themes.values():
+        for mode in theme["modes"].values():
+            match = re.fullmatch(r'url\("data:image/svg\+xml,(.*)"\)', mode["gh-seal"])
+            assert match
+            assert ET.fromstring(unquote(match[1])).tag == f"{_SVG}svg"

@@ -22,3 +22,13 @@ a[aria-selected="true"], a.selected, ha-md-list-item.selected, ha-md-list-item[a
   box-shadow: inset 3px 0 0 rgb(var(--gh-gilt)), inset 0 0 18px rgba(var(--gh-glow), .10);
 }
 .divider, .profile, .notifications-container { border-color: rgba(var(--gh-gilt), .3) !important; }
+/* The house seal beside the title, while the sidebar is open. */
+:host([expanded]) .title::before {
+  content: "";
+  display: inline-block;
+  width: 26px;
+  height: 26px;
+  margin-inline-end: 10px;
+  vertical-align: middle;
+  background: var(--gh-seal) center / contain no-repeat;
+}

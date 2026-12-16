@@ -15,16 +15,29 @@ On its own, with nothing else installed:
 
 - **The hall behind the dashboard.** Lancet windows under a ribbed vault, banners in the house colours, floating candles over the long tables, moonlit at night and sunlit by day. The scene is drawn inline as SVG: no downloads, no external requests, and nothing to host.
 - **Home Assistant's full colour system.** Each house sets the colour scales the current frontend builds buttons, chips, fields and focus rings from, so nothing falls back to Home Assistant blue.
-- **Readable everywhere.** All text meets WCAG level AA (4.5:1) on every background it sits on: cards, fields, the code editor, the sidebar, every button in every state, and the hall scene itself. Icons, borders and the focus ring meet 3:1. The tests enforce this, so a colour change that breaks readability fails the build.
+- **Readable everywhere.** All text meets WCAG level AA (4.5:1) on every background it sits on: cards, fields, the code editor, the sidebar, every button in every state, notifications, heading ribbons, lit tiles, section alcoves, and the hall scene itself. Icons, borders and the focus ring meet 3:1. The tests enforce this, so a colour change that breaks readability fails the build.
 - **Cards on a thin gilt edge** warmed by candlelight, plus status colours (danger, warning, success) that stay distinct from each house's own colour, and code-editor colours in each house's palette.
 
 With [UI eXtension (uix)](https://github.com/Lint-Free-Technology/uix) installed it goes further:
 
-- **Cards** get gilt corner brackets, a faint candle glow and stone-course texture, with a glow on hover. Card titles are small caps with a gilt rule and a gentle flicker, which stops when the device asks for reduced motion.
+- **Cards** get a faint candle glow and stone-course texture on their thin gilt edge, and the edge brightens on hover. Card titles are small caps with a gilt rule and a gentle flicker, which stops when the device asks for reduced motion.
 - **Sidebar** becomes a stone wall with a gilt rail. The open page gets a gilt bar and a candle-lit wash.
 - **Dashboard header** gets a gilt underline and a small-caps title.
-- **Dialogs**, more-info included, get a gilt outline and a glow.
-- **Badges** become rounded plaques with gilt icons.
+- **Dialogs** get a gilt outline and a glow. **More-info** dialogs show the house seal, pressed in wax, beside the entity's name.
+- **Heading cards** become ribbon banners in the house colour, notched at both ends with gilt piping. Subtitles get small caps on a gilt rule.
+- **Sections** become alcoves in the hall wall, arched at the top: deeper than the stone at night, lit by the windows by day. Not while you edit the dashboard.
+- **Badges** become rounded plaques whose icon is a little wax seal in the colour of the state. Heading badges get tiny seals.
+- **Notifications** arrive as letters: parchment and ink with a gilt edge and a band of the house's sealing wax down the side.
+- **The sidebar** carries the house seal beside its title while it's open.
+- **Tile cards** come alive, with no changes to your cards:
+  - Every icon becomes a hand-poured wax seal with a gilt rim.
+  - A tile that's on is lit, with its colour spreading from the seal like candlelight.
+  - Lights that are on glow and flicker in their own colour, whatever colour you set the bulb to.
+  - Armed alarms and locked locks wear a slowly shimmering ward ring; unlocked locks and open covers get an amber one.
+  - Heating smoulders like embers, cooling glows with frost, and playing music gets a soft halo.
+  - Names are in small caps, with the state beneath in italic, like a note in ink.
+
+  All the motion stops when the device asks for reduced motion.
 
 uix is a drop-in successor to card-mod and reads old `card_mod:` configuration too. If you still run card-mod, switch to uix: card-mod no longer loads the dialog styling on current Home Assistant.
 
@@ -50,7 +63,7 @@ Copy `themes/great-hall.yaml` into your `config/themes/` folder and reload theme
 
 ## Opting a card out of the frame
 
-Give a card the class `gh-plain` and it sits straight on the hall, with no frame, brackets or background:
+Give a card the class `gh-plain` and it sits straight on the hall, with no frame or background:
 
 ```yaml
 type: markdown
@@ -64,7 +77,7 @@ uix:
 `themes/great-hall.yaml` is generated, so don't edit it by hand. It's built from:
 
 - `tools/houses.py`: the hall's shared colours, and each house's colours by OKLCH hue and chroma, with its description.
-- `tools/uix/`: the uix styles, one CSS file per part of the interface.
+- `tools/uix/`: the uix styles, one CSS file per part of the interface. `tile.css` and `tile-icon.css` style tile cards.
 - `tools/art/`: the night and day scenes, as SVG templates filled with each house's colours.
 
 `tools/build.py` turns each house into full Home Assistant colour scales and adjusts every shade until it meets the contrast targets. Then build, test and refresh the previews:
