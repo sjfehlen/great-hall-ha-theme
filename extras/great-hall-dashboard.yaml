@@ -26,8 +26,8 @@ views:
 
           {{ 'Good morning' if now().hour < 12 else ('Good afternoon' if now().hour < 18 else 'Good evening') }}.
           The candles are lit and the wards are up.
-        card_mod:
-          style: 'ha-card { border: none !important; background: none !important; box-shadow: none !important; } ha-card::before, ha-card::after { display: none !important; }'
+        uix:
+          class: gh-plain
     sections:
       - type: grid
         cards:
@@ -67,10 +67,10 @@ views:
                 title: Kitchen
                 tap_action: {action: navigate, navigation_path: /great-hall/area-kitchen}
                 style: {left: 72.2%, top: 50%, width: 46.7%, height: 84%, cursor: pointer}
-            card_mod:
+            uix:
+              class: gh-plain
               style: |
-                ha-card { border: none !important; background: none !important; overflow: hidden; }
-                ha-card::after { display: none !important; }
+                ha-card { overflow: hidden; }
                 #root > hui-image-element:hover { background: rgba(255,215,120,.22); }
       - type: grid
         column_span: 3
@@ -171,10 +171,10 @@ views:
                 title: Episkey
                 tap_action: {action: navigate, navigation_path: /great-hall/episkey}
                 style: {left: 91.0%, top: 75.5%, color: '#d3a625', '--mdc-icon-size': 30px, cursor: pointer}
-            card_mod:
+            uix:
+              class: gh-plain
               style: |
-                ha-card { border: none !important; background: none !important; overflow: hidden; }
-                ha-card::after { display: none !important; }
+                ha-card { overflow: hidden; }
                 #root > hui-image-element:hover { background: rgba(255,225,150,.2); }
 
   # ------------------------------------------------------------------- Lumos

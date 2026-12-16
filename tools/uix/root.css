@@ -1,0 +1,10 @@
+/* The dashboard header: a candle-lit bar on a gilt rule, small-caps title. */
+.toolbar, .header {
+  background: linear-gradient(180deg, rgba(var(--gh-glow), .14), transparent 90%), var(--app-header-background-color) !important;
+  border-bottom: 1px solid rgba(var(--gh-gilt), .5);
+  box-shadow: 0 2px 14px rgba(0, 0, 0, .45);
+}
+.main-title, .title {
+  font-variant: small-caps;
+  letter-spacing: .12em;
+}

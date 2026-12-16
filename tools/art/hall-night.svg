@@ -1,0 +1,23 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 1000' preserveAspectRatio='xMidYMax slice'>
+<defs>
+<linearGradient id='v' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='$vault'/><stop offset='1' stop-color='$wall'/></linearGradient>
+<linearGradient id='w' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='$window_top'/><stop offset='1' stop-color='$window_bottom'/></linearGradient>
+<radialGradient id='g'><stop offset='0' stop-color='$glow' stop-opacity='.08'/><stop offset='1' stop-color='$glow' stop-opacity='0'/></radialGradient>
+<radialGradient id='d' cx='.5' cy='.35' r='.75'><stop offset='.55' stop-color='$page' stop-opacity='0'/><stop offset='1' stop-color='$page' stop-opacity='.85'/></radialGradient>
+<symbol id='win' overflow='visible'><path d='M-55 440V120Q-55 40 0 0Q55 40 55 120V440Z' fill='url(#w)' stroke='$tracery' stroke-width='6'/><path d='M0 30V440M-55 250H55' stroke='$tracery' stroke-width='4' fill='none'/><circle cy='95' r='20' fill='none' stroke='$tracery' stroke-width='4'/></symbol>
+<symbol id='ban' overflow='visible'><path d='M-30 0H30V190L0 165-30 190Z' fill='$banner' stroke='$trim' stroke-width='3'/><path d='M-30 0H30V18H-30Z' fill='$banner_shade'/><g transform='translate(0 85) scale(.75)' fill='$trim' color='$trim'>$charge</g></symbol>
+<symbol id='c' overflow='visible'><circle r='26' fill='url(#g)'/><rect x='-3' y='2' width='6' height='24' rx='1' fill='$candle'/><ellipse class='spark' cy='-3' rx='2.5' ry='5' fill='$flame'/></symbol>
+</defs>
+<rect width='1600' height='1000' fill='url(#v)'/>
+<path d='M0 0Q400 210 800 120Q1200 210 1600 0M200 0Q500 160 800 120M1400 0Q1100 160 800 120' fill='none' stroke='$rib' stroke-width='5'/>
+<path d='M0 300H1600M0 380H1600M0 460H1600M0 540H1600M0 620H1600M0 700H1600' stroke='$course' stroke-width='2'/>
+<use href='#win' x='400' y='200'/><use href='#win' x='600' y='180'/><use href='#win' x='800' y='170'/><use href='#win' x='1000' y='180'/><use href='#win' x='1200' y='200'/>
+<use href='#ban' x='500' y='190'/><use href='#ban' x='700' y='175'/><use href='#ban' x='900' y='175'/><use href='#ban' x='1100' y='190'/>
+<use href='#ban' x='150' y='240'/><use href='#ban' x='1450' y='240'/>
+<path d='M0 720H1600V1000H0Z' fill='$floor'/>
+<path d='M120 1000 690 735H730L420 1000ZM1480 1000 910 735H870L1180 1000Z' fill='$table'/>
+<path d='M120 1000 690 735H730L420 1000M1480 1000 910 735H870L1180 1000' fill='none' stroke='$table_edge' stroke-width='3'/>
+<path d='M600 728H1000V742H600Z' fill='$table_edge'/>
+$candles
+<rect width='1600' height='1000' fill='url(#d)'/>
+</svg>

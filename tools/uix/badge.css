@@ -1,0 +1,4 @@
+/* Badges: a rounded plaque with gilt icons, no frame. */
+:host { --ha-badge-border-radius: 6px; border-radius: 6px; }
+ha-badge, ha-heading-badge, .badge { --ha-badge-border-radius: 6px; border-radius: 6px !important; }
+ha-state-icon, ha-icon { color: rgb(var(--gh-gilt)) !important; }

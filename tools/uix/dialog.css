@@ -1,0 +1,9 @@
+/* Dialogs, more-info too: a gilt outline and a candle glow. */
+:host {
+  --ha-dialog-border-radius: 6px;
+  --dialog-surface-background: var(--card-background-color);
+  --ha-dialog-surface-background: var(--card-background-color);
+  --mdc-dialog-heading-ink-color: var(--ha-card-header-color);
+  --dialog-box-shadow: 0 0 0 1px rgba(var(--gh-gilt), .4), 0 12px 48px rgba(0, 0, 0, .65), 0 0 60px rgba(var(--gh-glow), .10);
+  --ha-dialog-box-shadow: var(--dialog-box-shadow);
+}

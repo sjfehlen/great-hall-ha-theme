@@ -2,7 +2,7 @@
 // Load as a dashboard resource (type: module). No external requests.
 // With "reduce motion" on, the sweep still runs but much slower and gentler.
 // Wraps the illustration element when HA registers it and adds styles to its shadow root,
-// so it does not depend on card-mod or on how deep the element sits in the dialog.
+// so it does not depend on uix or on how deep the element sits in the dialog.
 (() => {
   const TAG = "ha-state-control-vacuum-status";
   const BROOM =

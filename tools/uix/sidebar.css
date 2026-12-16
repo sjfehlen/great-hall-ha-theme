@@ -1,0 +1,24 @@
+/* The sidebar: a stone wall with a gilt rail; the open page gets a gilt bar. */
+.menu, :host {
+  background:
+    linear-gradient(180deg, rgba(var(--gh-glow), .10), transparent 35%),
+    repeating-linear-gradient(0deg, rgba(var(--gh-ink), .03) 0 1px, transparent 1px 56px),
+    var(--sidebar-background-color);
+}
+:host {
+  border-right: 1px solid rgba(var(--gh-gilt), .45);
+  box-shadow: inset -8px 0 16px -10px rgba(0, 0, 0, .6);
+}
+.title {
+  font-variant: small-caps;
+  letter-spacing: .14em;
+  color: var(--sidebar-selected-text-color);
+}
+.menu { border-bottom: 1px solid rgba(var(--gh-gilt), .35); }
+a, ha-md-list-item { transition: background .2s ease; }
+a:hover, ha-md-list-item:hover { background: rgba(var(--gh-gilt), .09); }
+a[aria-selected="true"], a.selected, ha-md-list-item.selected, ha-md-list-item[active] {
+  background: linear-gradient(90deg, rgba(var(--gh-gilt), .20), transparent 90%) !important;
+  box-shadow: inset 3px 0 0 rgb(var(--gh-gilt)), inset 0 0 18px rgba(var(--gh-glow), .10);
+}
+.divider, .profile, .notifications-container { border-color: rgba(var(--gh-gilt), .3) !important; }

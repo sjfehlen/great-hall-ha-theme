@@ -1,28 +1,36 @@
 # Great Hall Themes for Home Assistant
 
-Four castle-hall themes for Home Assistant. Each has a dark mode (a vaulted hall by candlelight) and a light mode (aged parchment), with serif type and house-style colors throughout.
+Four castle-hall themes for Home Assistant. Each has a dark mode, a vaulted hall by candlelight, and a light mode, the same hall by day on aged parchment. Both have serif type and house colours throughout, with the hall itself painted behind your dashboard.
 
-With [card-mod](https://github.com/thomasloven/lovelace-card-mod) installed it goes further:
+| | Dark | Light |
+|---|---|---|
+| **Great Hall Lion**: scarlet and gold | ![Lion, dark](images/lion-dark.webp) | ![Lion, light](images/lion-light.webp) |
+| **Great Hall Serpent**: emerald and silver | ![Serpent, dark](images/serpent-dark.webp) | ![Serpent, light](images/serpent-light.webp) |
+| **Great Hall Eagle**: sapphire and bronze | ![Eagle, dark](images/eagle-dark.webp) | ![Eagle, light](images/eagle-light.webp) |
+| **Great Hall Badger**: yellow and black | ![Badger, dark](images/badger-dark.webp) | ![Badger, light](images/badger-light.webp) |
 
-- **Cards** get a thin gilt frame with corner brackets, a faint candle glow, stone-course texture, and a glow on hover. Card titles are small-caps with a gilt rule and a gentle flicker.
-- **Sidebar** becomes a stone wall with a gilt rail. The selected item gets a gilt bar and a candle-lit wash.
-- **Dashboard header** gets a gilt underline and small-caps title.
-- **Dashboard background** is a candlelit vignette over stone courses (dark) or mottled parchment (light).
-- **Dialogs** get a gilt outline and glow.
-- **State colors** (lights, climate, locks, success/warning/error) are retuned to candle, ember, and potion tones.
+## What you get
 
-Without card-mod you still get the palette, fonts, background, and state colors.
+On its own, with nothing else installed:
 
-| Theme | Colors |
-|---|---|
-| Great Hall Lion | Scarlet and gold |
-| Great Hall Serpent | Emerald and silver |
-| Great Hall Eagle | Blue and bronze |
-| Great Hall Badger | Yellow and black |
+- **The hall behind the dashboard.** Lancet windows under a ribbed vault, banners in the house colours, floating candles over the long tables, moonlit at night and sunlit by day. The scene is drawn inline as SVG: no downloads, no external requests, and nothing to host.
+- **Home Assistant's full colour system.** Each house sets the colour scales the current frontend builds buttons, chips, fields and focus rings from, so nothing falls back to Home Assistant blue.
+- **Readable everywhere.** All text meets WCAG level AA (4.5:1) on every background it sits on: cards, fields, the code editor, the sidebar, every button in every state, and the hall scene itself. Icons, borders and the focus ring meet 3:1. The tests enforce this, so a colour change that breaks readability fails the build.
+- **Cards on a thin gilt edge** warmed by candlelight, plus status colours (danger, warning, success) that stay distinct from each house's own colour, and code-editor colours in each house's palette.
+
+With [UI eXtension (uix)](https://github.com/Lint-Free-Technology/uix) installed it goes further:
+
+- **Cards** get gilt corner brackets, a faint candle glow and stone-course texture, with a glow on hover. Card titles are small caps with a gilt rule and a gentle flicker, which stops when the device asks for reduced motion.
+- **Sidebar** becomes a stone wall with a gilt rail. The open page gets a gilt bar and a candle-lit wash.
+- **Dashboard header** gets a gilt underline and a small-caps title.
+- **Dialogs**, more-info included, get a gilt outline and a glow.
+- **Badges** become rounded plaques with gilt icons.
+
+uix is a drop-in successor to card-mod and reads old `card_mod:` configuration too. If you still run card-mod, switch to uix: card-mod no longer loads the dialog styling on current Home Assistant.
 
 ## Install with HACS
 
-For the full look, install **card-mod** from HACS (Dashboard category) first.
+For the full look, install **UI eXtension** from HACS first. It's an integration, so add it under **Settings → Devices & services** if HACS doesn't do that for you.
 
 1. In HACS, open the three-dot menu and choose **Custom repositories**.
 2. Add this repository's URL with category **Theme**.
@@ -40,9 +48,34 @@ For the full look, install **card-mod** from HACS (Dashboard category) first.
 
 Copy `themes/great-hall.yaml` into your `config/themes/` folder and reload themes.
 
-## Customizing
+## Opting a card out of the frame
 
-All four themes share one base through YAML anchors at the top of `great-hall.yaml`. Only the accent colors differ per theme, so tweaking the base changes all four.
+Give a card the class `gh-plain` and it sits straight on the hall, with no frame, brackets or background:
+
+```yaml
+type: markdown
+content: "# The Great Hall"
+uix:
+  class: gh-plain
+```
+
+## Changing the themes
+
+`themes/great-hall.yaml` is generated, so don't edit it by hand. It's built from:
+
+- `tools/houses.py`: the hall's shared colours, and each house's colours by OKLCH hue and chroma, with its description.
+- `tools/uix/`: the uix styles, one CSS file per part of the interface.
+- `tools/art/`: the night and day scenes, as SVG templates filled with each house's colours.
+
+`tools/build.py` turns each house into full Home Assistant colour scales and adjusts every shade until it meets the contrast targets. Then build, test and refresh the previews:
+
+```sh
+python3 tools/build.py
+pip install -r requirements-test.txt && python3 -m pytest
+python3 tools/preview.py   # needs Chrome or Chromium; Pillow for WebP
+```
+
+CI runs the HACS check, confirms the theme file matches its sources, and runs the tests.
 
 ## Extras
 
@@ -50,7 +83,11 @@ All four themes share one base through YAML anchors at the top of `great-hall.ya
 
 Two optional custom cards replace the stock vacuum and alarm tiles with spell-book styled cards: `extras/great-hall-filch-card.js` (`custom:great-hall-filch-card`, entity a vacuum: controls, strength, per-room cleaning, room toggles, upkeep), `extras/great-hall-wards-card.js` (`custom:great-hall-wards-card`, entity an alarm panel: arm/disarm, live doors, windows, motion, who is home). Add each as a **JavaScript module** dashboard resource like the broom, then hard-refresh. They skip hidden, diagnostic and labelled entities, make no external requests, and need no card-mod. The Filch upkeep bars assume filter, main brush and side brush counts are hours; set `maxes` to match your vacuum.
 
-`extras/great-hall-dashboard.yaml` is an example dashboard, "The Great Hall", laid out like Home Assistant's built-in Home dashboard: an overview with favorites, room cards, and a spellbook of shortcuts, plus one subpage per control type and one per room. The spell pages are Lumos (lights, with a Nox button to turn them all off), Protego (alarm, doors and windows, motion, who is home), Incendio & Glacius (heating, cooling, humidity and fans), Sonorus (media), Scourgify (robot vacuum), Accio (to-do lists), Meteolojinx (weather), Reparo (updates), and Episkey (low batteries). Most lists fill themselves with the `auto-entities` card (HACS), so new devices appear on their own. Create a label named "Hide in the Great Hall" and put it on any entity to keep it off those lists. The room buttons are a parchment map built with a `picture-elements` card; the example has two rooms to replace with your own floor plan. The file shows one room subpage; copy it for each area. The live version of this dashboard goes further than the example file: each spell and room opens as a **Bubble Card** pop-up (HACS, `custom:bubble-card`, standalone `cards:` format) instead of a subpage, lists use Bubble Card buttons and sliders, and the Protego and Incendio books glow when the alarm is armed or the furnace or air conditioning is running. The glow reads two template helpers you create yourself: `binary_sensor.furnace_running` (thermostat `hvac_action` is `heating`) and `binary_sensor.air_conditioning_running` (`cooling`). Paste it into a new dashboard's raw configuration editor and swap the placeholder entity and area IDs for your own.
+`extras/great-hall-dashboard.yaml` is an example dashboard, "The Great Hall", laid out like Home Assistant's built-in Home dashboard: an overview with favorites, room cards, and a spellbook of shortcuts, plus one subpage per control type and one per room. The spell pages are Lumos (lights, with a Nox button to turn them all off), Protego (alarm, doors and windows, motion, who is home), Incendio & Glacius (heating, cooling, humidity and fans), Sonorus (media), Scourgify (robot vacuum), Accio (to-do lists), Meteolojinx (weather), Reparo (updates), and Episkey (low batteries). Most lists fill themselves with the `auto-entities` card (HACS), so new devices appear on their own. Create a label named "Hide in the Great Hall" and put it on any entity to keep it off those lists. The room buttons are a parchment map built with a `picture-elements` card; the example has two rooms to replace with your own floor plan. The file shows one room subpage; copy it for each area. The live version of this dashboard goes further than the example file: each spell and room opens as a **Bubble Card** pop-up (HACS, `custom:bubble-card`, standalone `cards:` format) instead of a subpage, lists use Bubble Card buttons and sliders, and the Protego and Incendio books glow when the alarm is armed or the furnace or air conditioning is running. The glow reads two template helpers you create yourself: `binary_sensor.furnace_running` (thermostat `hvac_action` is `heating`) and `binary_sensor.air_conditioning_running` (`cooling`). Cards that should sit on the hall without a frame, like the map and the spell shelf, carry `uix: {class: gh-plain}`. Paste it into a new dashboard's raw configuration editor and swap the placeholder entity and area IDs for your own.
+
+## Credits
+
+The approach of these themes is modelled on the themes in [Spook](https://github.com/frenck/spook) by Franck Nijhof (MIT): full colour scales, every colour tested for contrast, and a picture of the theme behind the dashboard. The contrast tests follow Spook's.
 
 ## Disclaimer
 
