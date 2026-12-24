@@ -139,7 +139,7 @@ def pages() -> dict[str, str]:
     <div class="card"><div class="card-header">Status</div><div class="st"><span style="color:var(--error-color)">Error</span><span style="color:var(--warning-color)">Warning</span><span style="color:var(--success-color)">OK</span><span style="color:var(--info-color)">Info</span></div><p class="sec">Secondary text on a card.</p></div>
     <div class="alcove"><div class="heading-card"><div class="content title"><ha-icon>\u2726</ha-icon><h2 class="heading">Main floor</h2></div></div>{tiles()}<div class="heading-card"><div class="content subtitle"><h3 class="heading">Text in the alcove</h3></div></div></div>
     </main>
-    <ha-toast><div class="toast"><span>The wards are up</span><span class="sup">Front door locked by Samuel</span></div></ha-toast></body></html>"""
+    <ha-toast><div class="toast"><span>The wards are up</span><span class="sup">Front door locked</span></div></ha-toast></body></html>"""
             out[f"{name.split()[-1].lower()}-{mode}"] = doc
     return out
 
