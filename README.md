@@ -21,7 +21,7 @@ On its own, with nothing else installed:
 With [UI eXtension (uix)](https://github.com/Lint-Free-Technology/uix) installed it goes further:
 
 - **Cards** get a faint candle glow and stone-course texture on their thin gilt edge, and the edge brightens on hover. Card titles are small caps on a gilt rule, with a faint candle glow.
-- **Sidebar** becomes a stone wall with a gilt rail. The open page gets a gilt bar and a candle-lit wash.
+- **Sidebar** becomes a stone wall with a gilt rail. The open page gets a gilt bar and a candle-lit wash. The house's name and seal head it in place of "Home Assistant".
 - **Dashboard header** gets a gilt underline and a small-caps title.
 - **Dialogs** get a gilt outline and a glow. **More-info** dialogs show the house seal, pressed in wax, beside the entity's name.
 - **Heading cards** become ribbon banners in the house colour, notched at both ends with gilt piping. Subtitles get small caps on a gilt rule.

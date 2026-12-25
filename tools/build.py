@@ -383,6 +383,7 @@ def build_mode(house: House, mode: str) -> tuple[Mode, dict[str, str]]:
             "gh-letter-ink-secondary": letter_ink_secondary,
             "gh-wax": primary_scale["40"],
             "gh-seal": data_uri(seal(house, mode)),
+            "gh-title": f'"{house.title}"',
         },
     )
     if dark:

@@ -11,8 +11,15 @@
 }
 .title {
   font-variant: small-caps;
-  letter-spacing: .02em;
   color: var(--sidebar-selected-text-color);
+}
+/* The house's name in place of "Home Assistant". */
+:host([expanded]) .title { font-size: 0; }
+:host([expanded]) .title::after {
+  content: var(--gh-title);
+  font-size: var(--ha-font-size-xl, 20px);
+  letter-spacing: .14em;
+  vertical-align: middle;
 }
 .menu { border-bottom: 1px solid rgba(var(--gh-gilt), .35); }
 a, ha-md-list-item { transition: background .2s ease; }

@@ -47,6 +47,8 @@ class House:
     """One house: its name, story, and colours by OKLCH hue and chroma."""
 
     name: str
+    # The house's own name, written at the top of the sidebar.
+    title: str
     story: str
     # The house colour: buttons, links, switches.
     primary_hue: float
@@ -70,6 +72,7 @@ class House:
 HOUSES = (
     House(
         name="Great Hall Lion",
+        title="Gryffindor",
         story=(
             "Scarlet and gold. Scarlet leads: buttons, links and switches.\n"
             "Gold is the accent, the trim of every frame and the candlelight.\n"
@@ -86,6 +89,7 @@ HOUSES = (
     ),
     House(
         name="Great Hall Serpent",
+        title="Slytherin",
         story=(
             "Emerald and silver. Emerald leads: buttons, links and switches.\n"
             "Silver is the accent and the trim of every frame, with a green\n"
@@ -102,6 +106,7 @@ HOUSES = (
     ),
     House(
         name="Great Hall Eagle",
+        title="Ravenclaw",
         story=(
             "Sapphire and bronze. Sapphire leads: buttons, links and switches.\n"
             "Bronze is the accent and the trim of every frame, under a cool\n"
@@ -117,6 +122,7 @@ HOUSES = (
     ),
     House(
         name="Great Hall Badger",
+        title="Hufflepuff",
         story=(
             "Yellow and black. Yellow leads: buttons, links and switches, with\n"
             "coal-dark text on them. The accent is umber, the trim is gold.\n"
