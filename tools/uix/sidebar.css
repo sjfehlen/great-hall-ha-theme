@@ -11,7 +11,7 @@
 }
 .title {
   font-variant: small-caps;
-  letter-spacing: .14em;
+  letter-spacing: .02em;
   color: var(--sidebar-selected-text-color);
 }
 .menu { border-bottom: 1px solid rgba(var(--gh-gilt), .35); }
